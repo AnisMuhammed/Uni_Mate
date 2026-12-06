@@ -1,5 +1,5 @@
 name: uni_mate
-description: "A new Flutter project."
+description: "UniMate — your university companion for courses, schedules, tasks, exams, and grades."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev

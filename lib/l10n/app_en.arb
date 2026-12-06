@@ -1,80 +1,246 @@
 {
   "@@locale": "en",
   "appName": "UniMate",
+  "tagline": "Your companion in university life",
   "home": "Home",
   "schedule": "Schedule",
   "courses": "Courses",
+  "results": "Result",
   "profile": "Profile",
-  "goodMorning": "Good Morning, Anis",
-  "readyForNewDay": "Ready for a new academic day?",
+  "announcements": "Announcements",
+  "comingSoon": "This feature is not available yet",
+  "noResults": "No results found",
   "today": "Today",
-  "august20": "August 20",
-  "upcomingLecture": "Upcoming Lecture",
-  "startsIn": "Starts in 25 mins",
-  "coursesCount": "Courses",
-  "tasksCount": "Tasks",
-  "examsCount": "Exams",
-  "academicProgress": "Academic Progress",
-  "performanceExcellent": "Your performance is excellent",
-  "upcomingTasks": "Upcoming Tasks",
-  "viewAllTasks": "View All Tasks",
-  "latestAnnouncement": "Latest Announcement",
-  "announcementPostponed": "Database Lecture Postponed",
-  "announcementSender": "From: Dr. Mohammed Sulaiman",
-  "viewMore": "View More",
-  "scheduleTitle": "Class Schedule",
-  "scheduleSubtitle": "Your weekly schedule for this semester",
+  "yesterday": "Yesterday",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "gpaCumulative": "Cumulative GPA",
+  "progressLabel": "progress",
+  "excellentPerformance": "Excellent performance, keep it up!",
+  "creditHoursValue": "{hours} credit hours",
+  "@creditHoursValue": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "levelValue": "Level {level}",
+  "@levelValue": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "grades": "Grades",
+  "coursesProgress": "Your courses progress",
+  "firstSemester": "First semester",
+  "secondSemester": "Second semester",
+  "summerSemester": "Summer semester",
+  "coursesCount": "{count} courses",
+  "@coursesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newAnnouncementsCount": "{count} new announcements",
+  "@newAnnouncementsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noLectures": "No lectures",
+  "announcementsTitle": "Announcements",
+  "all": "All",
+  "postponeLecture": "Lecture postponed",
+  "upcomingExam": "Upcoming exam",
+  "holiday": "Holiday",
+  "fees": "Fees",
+  "newBadge": "New",
+  "noAnnouncementsInCategory": "No announcements in this category",
+  "scheduleTitle": "Class schedule",
+  "scheduleSubtitle": "First semester · Information Technology",
+  "tapDay": "Tap a day",
+  "lecturesOnDate": "Lectures of {date}",
+  "@lecturesOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lecturesCount": "{count} lectures",
+  "@lecturesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lecture": "Lecture",
+  "lab": "Lab",
+  "lectureRoom": "Room",
+  "labRoom": "Lab",
   "sat": "Sat",
   "sun": "Sun",
   "mon": "Mon",
   "tue": "Tue",
   "wed": "Wed",
   "thu": "Thu",
-  "todayLectures": "Today's Lectures",
-  "noMoreLectures": "No more lectures for today",
-  "lecture": "Lecture",
-  "lab": "Lab",
-  "coursesTitle": "My Courses",
-  "coursesSubtitle": "All your enrolled courses",
-  "searchCourse": "Search for a course...",
-  "coursesList": "Courses List",
-  "registeredCourses": "Enrolled",
-  "viewDetails": "View Details",
-  "courseDetailsTitle": "Course Details",
-  "creditHours": "Credit Hours",
-  "completionRate": "Completion Rate",
+  "fri": "Fri",
+  "coursesTitle": "Courses",
+  "coursesSubtitle": "First semester · Information Technology",
+  "searchCourse": "Search for a course or doctor",
+  "courseMeta": "{hours} credit hours · {lectures} lectures",
+  "@courseMeta": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "lectures": {
+        "type": "int"
+      }
+    }
+  },
+  "viewDetails": "View details",
+  "courseDetailsTitle": "Course details",
+  "creditHours": "Credit hours",
+  "completionRate": "Completion",
+  "lectures": "Lectures",
   "references": "References",
-  "externalLink": "External Link",
-  "tasksTitle": "Tasks",
-  "yourAssignments": "Your Assignments",
-  "trackAssignments": "Track your assignments and deadlines",
-  "searchTask": "Search for a task...",
-  "all": "All",
-  "upcoming": "Upcoming",
-  "completed": "Completed",
-  "tasksList": "Tasks List",
-  "celebrateAchievements": "Celebrate your achievements!",
-  "finishTasksMotivation": "Finish your tasks today to raise your\nGPA and reach honors.",
-  "examsTitle": "Exams",
-  "yourExams": "Your Exams",
-  "trackExams": "Track your exams and grades accurately",
-  "previous": "Previous",
-  "upcomingExamsTitle": "Upcoming Exams",
-  "watchDeadlines": "Watch deadlines",
-  "details": "Details",
-  "academicAdvice": "Academic Advice",
-  "reviewAdvice": "Early review helps you remember 70% more information. Start reviewing Database Quiz today!",
-  "browseStudyResources": "Browse study resources",
+  "lectureNumber": "Lecture {number}",
+  "@lectureNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadStarted": "Download started",
+  "fullCourseFile": "Full course file",
+  "fullCourseFileDescription": "Includes all course lectures in a single file",
+  "downloadFile": "Download file",
+  "resultTitle": "Result",
+  "resultSubtitle": "First semester · Information Technology",
+  "verifyIdentity": "Verify your identity",
+  "verifySubtitle": "Enter your university email and university number to view your midterm and practical grades",
+  "universityEmail": "University email",
+  "universityNumber": "University number",
+  "universityNumberHint": "Example: 2024001",
+  "resultEmailHint": "name@university.edu",
+  "showResult": "Show result",
+  "resultPrivacy": "The result is only visible to the account owner, and your data must match the university records.",
+  "myResult": "My result",
+  "myResultSubtitle": "First semester · Midterm and practical",
+  "hide": "Hide",
+  "midterm": "Midterm",
+  "practical": "Practical",
+  "invalidStudentData": "Please check your university email and number",
+  "universityNumberRequired": "Please enter your university number",
   "gradesAndGpa": "Grades & GPA",
   "gpa": "Cumulative GPA",
-  "excellentPerformance": "Excellent performance, keep it up!",
-  "firstSemester": "First Semester",
-  "secondSemester": "Second Semester",
-  "summerSemester": "Summer Semester",
-  "academicRecord": "Academic Record",
-  "printAcademicRecord": "Print Academic Record",
-  "announcementsTitle": "Announcements",
-  "academic": "Academic",
-  "urgent": "Urgent",
-  "general": "General"
+  "academicRecord": "Semester academic record",
+  "hoursCount": "{hours} hours",
+  "@hoursCount": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "printAcademicRecord": "Print academic record",
+  "printStarted": "Academic record sent to print",
+  "noGrades": "No grades",
+  "profileTitle": "Profile",
+  "majorLevel": "Information Technology · Level {level}",
+  "@majorLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "alerts": "Alert",
+  "hours": "Hours",
+  "gpaShort": "GPA",
+  "personalInfo": "Personal information",
+  "notifications": "Notifications",
+  "language": "Language",
+  "darkMode": "Dark mode",
+  "privacy": "Privacy",
+  "settings": "Settings",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "logout": "Log out",
+  "logoutQuestion": "Do you want to log out of your account?",
+  "cancel": "Cancel",
+  "welcomeBack": "Welcome back",
+  "loginSubtitle": "Sign in to continue",
+  "emailLabel": "Email",
+  "emailHint": "student@university.edu",
+  "emailRequired": "Please enter your email",
+  "emailInvalid": "Invalid email format",
+  "passwordLabel": "Password",
+  "passwordRequired": "Please enter your password",
+  "passwordMin": "Password must be at least 6 characters",
+  "signIn": "Sign In",
+  "loginSuccess": "Signed in successfully!",
+  "createAccount": "Create new account",
+  "forgotPassword": "Forgot password?",
+  "orSignInWith": "Or sign in with",
+  "registerTitle": "Create new account",
+  "registerSubtitle": "Your ideal academic companion to organize\nyour studies and achieve your goals",
+  "basicInfo": "Basic information",
+  "fullNameLabel": "Full name",
+  "fullNameHint": "Enter your full name",
+  "fullNameRequired": "Please enter your full name",
+  "studentIdLabel": "University number",
+  "studentIdHint": "4410...",
+  "requiredField": "Required",
+  "majorLabel": "Major",
+  "majorHint": "Engineering...",
+  "securitySection": "Account security",
+  "confirmPasswordLabel": "Confirm password",
+  "confirmPasswordRequired": "Please confirm your password",
+  "passwordsMismatch": "Passwords do not match",
+  "createAccountButton": "Create account",
+  "registerSuccess": "Account created successfully!",
+  "orRegisterWith": "Or register with",
+  "microsoft": "Microsoft",
+  "google": "Google",
+  "haveAccount": "Already have an account?",
+  "signInLink": "Sign in",
+  "forgotTitle": "Forgot password?",
+  "forgotSubtitle": "Enter your university email and we will send you\na verification code to reset your password",
+  "sendCode": "Send verification code",
+  "codeSent": "A verification code was sent to your email",
+  "verificationCode": "Verification code",
+  "otpSubtitle": "Enter the 4-digit code sent to",
+  "enterFullCode": "Please enter the full verification code",
+  "invalidCode": "Invalid verification code",
+  "verifyCode": "Verify code",
+  "resendQuestion": "Didn't receive the code?",
+  "resend": "Resend",
+  "resendSent": "Code resent",
+  "changeEmail": "Change email",
+  "newPasswordTitle": "New password",
+  "newPasswordSubtitle": "Choose a strong password to protect your account\nand never share it with anyone",
+  "newPasswordLabel": "New password",
+  "savePassword": "Save password",
+  "passwordChanged": "Password changed successfully!",
+  "rememberPassword": "Remember your password?",
+  "otpTimer": "{seconds}s",
+  "@otpTimer": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

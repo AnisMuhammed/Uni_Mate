@@ -1,470 +1,262 @@
-// lib/screens/schedule/schedule_screen.dart
 import 'package:flutter/material.dart';
+
 import '../../core/app_theme.dart';
+import '../../core/date_helpers.dart';
+import '../../core/localization_helpers.dart';
+import '../../data/app_data.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../widgets/app_bell_button.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/page_header.dart';
+import '../../widgets/responsive.dart';
+import '../../widgets/session_card.dart';
 
 class ScheduleScreen extends StatefulWidget {
-  const ScheduleScreen({Key? key}) : super(key: key);
+  const ScheduleScreen({super.key, this.onOpenAnnouncements});
+
+  final VoidCallback? onOpenAnnouncements;
 
   @override
   State<ScheduleScreen> createState() => _ScheduleScreenState();
 }
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
-  int _selectedDay = 28;
+  int _selectedWeekday = _defaultWeekday();
+
+  static int _defaultWeekday() {
+    final weekday = DateTime.now().weekday;
+    if (weekday == DateTime.friday) {
+      return DateTime.saturday;
+    }
+    return weekday;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = Theme.of(context).scaffoldBackgroundColor;
-    final cardColor = Theme.of(context).cardColor;
-    final textColor = Theme.of(context).textTheme.bodyLarge!.color!;
-    final secondaryTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
-    final borderColor = Theme.of(context).dividerColor;
-
+    final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    final days = AppData.weekDays(0);
+    final selectedDate = days.firstWhere(
+      (date) => date.weekday == _selectedWeekday,
+      orElse: () => days.first,
+    );
+    final sessions = AppData.sessionsForWeekday(_selectedWeekday);
 
     return Scaffold(
-      backgroundColor: bgColor,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        loc.scheduleTitle,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          color: textColor,
-                        ),
-                      ),
-                      Text(
-                        loc.scheduleSubtitle,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: secondaryTextColor,
-                        ),
-                      ),
-                    ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 28),
+          child: ResponsiveCenter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const SizedBox(height: 14),
+                PageHeader(
+                  title: loc.scheduleTitle,
+                  subtitle: loc.scheduleSubtitle,
+                  trailing: AppBellButton(
+                    count: AppData.newAnnouncementsCount,
+                    onPressed: widget.onOpenAnnouncements ?? () {},
                   ),
-                  Row(
-                    children: [
-                      _buildIconButton(
-                        Icons.calendar_month_outlined,
-                        cardColor,
-                        textColor,
-                        borderColor,
-                      ),
-                      const SizedBox(width: 12),
-                      _buildIconButton(
-                        Icons.notifications_none_outlined,
-                        cardColor,
-                        textColor,
-                        borderColor,
-                      ),
-                    ],
+                ),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: theme.cardColor,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: theme.dividerColor),
                   ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    loc.august20.replaceAll(' 20', ' 2026'),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: textColor,
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Icon(
-                        isRtl ? Icons.arrow_forward_ios : Icons.arrow_back_ios,
-                        size: 14,
-                        color: secondaryTextColor,
-                      ),
-                      const SizedBox(width: 16),
-                      Icon(
-                        isRtl ? Icons.arrow_back_ios : Icons.arrow_forward_ios,
-                        size: 14,
-                        color: textColor,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 85,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                children: [
-                  _buildDayCard(
-                    loc.sat,
-                    26,
-                    cardColor,
-                    textColor,
-                    secondaryTextColor,
-                    borderColor,
-                  ),
-                  _buildDayCard(
-                    loc.sun,
-                    27,
-                    cardColor,
-                    textColor,
-                    secondaryTextColor,
-                    borderColor,
-                  ),
-                  _buildDayCard(
-                    loc.mon,
-                    28,
-                    cardColor,
-                    textColor,
-                    secondaryTextColor,
-                    borderColor,
-                  ),
-                  _buildDayCard(
-                    loc.tue,
-                    29,
-                    cardColor,
-                    textColor,
-                    secondaryTextColor,
-                    borderColor,
-                  ),
-                  _buildDayCard(
-                    loc.wed,
-                    30,
-                    cardColor,
-                    textColor,
-                    secondaryTextColor,
-                    borderColor,
-                  ),
-                  _buildDayCard(
-                    loc.thu,
-                    31,
-                    cardColor,
-                    textColor,
-                    secondaryTextColor,
-                    borderColor,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          loc.todayLectures,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: textColor,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isDark ? borderColor : Colors.grey.shade200,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '3',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: secondaryTextColor,
+                  child: Column(
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              monthRange(context, days.first, days.last),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                                color: theme.textTheme.bodyLarge!.color,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    _buildLectureCard(
-                      'Web Development',
-                      'د. أحمد',
-                      'Room 302',
-                      '09:00',
-                      loc.lecture,
-                      false,
-                      cardColor,
-                      textColor,
-                      secondaryTextColor,
-                      borderColor,
-                      isDark,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildLectureCard(
-                      'Database Management',
-                      'د. بديع',
-                      'Lab 204',
-                      '11:00',
-                      loc.lab,
-                      true,
-                      cardColor,
-                      textColor,
-                      secondaryTextColor,
-                      borderColor,
-                      isDark,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildLectureCard(
-                      'Computer Networks',
-                      'د. محمد',
-                      'Room 105',
-                      '13:00',
-                      loc.lecture,
-                      false,
-                      cardColor,
-                      textColor,
-                      secondaryTextColor,
-                      borderColor,
-                      isDark,
-                    ),
-                    const SizedBox(height: 32),
-                    Center(
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.school_outlined,
-                            size: 40,
-                            color: isDark ? borderColor : Colors.grey.shade300,
-                          ),
-                          const SizedBox(height: 8),
+                          const SizedBox(width: 8),
                           Text(
-                            loc.noMoreLectures,
+                            loc.tapDay,
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: secondaryTextColor,
+                              fontSize: 10.5,
+                              color: theme.textTheme.bodyMedium!.color,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 32),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildIconButton(
-    IconData icon,
-    Color cardColor,
-    Color textColor,
-    Color borderColor,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: cardColor,
-        shape: BoxShape.circle,
-        border: Border.all(color: borderColor),
-      ),
-      child: Icon(icon, color: textColor, size: 22),
-    );
-  }
-
-  Widget _buildDayCard(
-    String dayName,
-    int dayNumber,
-    Color cardColor,
-    Color textColor,
-    Color secondaryColor,
-    Color borderColor,
-  ) {
-    bool isSelected = _selectedDay == dayNumber;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedDay = dayNumber),
-      child: Container(
-        width: 65,
-        margin: const EdgeInsets.symmetric(horizontal: 4.0),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.warmOrange : cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? AppTheme.warmOrange : borderColor,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppTheme.warmOrange.withOpacity(0.3),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: <Widget>[
+                          for (var index = 0; index < days.length; index++) ...[
+                            if (index > 0) const SizedBox(width: 6),
+                            Expanded(
+                              child: _DayChip(
+                                date: days[index],
+                                label: weekdayLabel(loc, days[index].weekday),
+                                hasSessions: AppData.hasSessions(
+                                  days[index].weekday,
+                                ),
+                                selected:
+                                    days[index].weekday == _selectedWeekday,
+                                onTap: () => setState(
+                                  () => _selectedWeekday = days[index].weekday,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
-                ]
-              : [],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              dayName,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: isSelected
-                    ? Colors.white.withOpacity(0.9)
-                    : secondaryColor,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              dayNumber.toString(),
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : textColor,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLectureCard(
-    String courseName,
-    String doctorName,
-    String room,
-    String time,
-    String type,
-    bool isLab,
-    Color cardColor,
-    Color textColor,
-    Color secColor,
-    Color borderColor,
-    bool isDark,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+                ),
+                const SizedBox(height: 22),
                 Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isLab
-                            ? AppTheme.secondaryOrange.withOpacity(0.15)
-                            : (isDark ? borderColor : Colors.grey.shade100),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        type,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: isLab ? AppTheme.secondaryOrange : secColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
+                  children: <Widget>[
                     Expanded(
                       child: Text(
-                        courseName,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: textColor,
+                        loc.lecturesOnDate(
+                          '${weekdayLabel(loc, _selectedWeekday)} '
+                          '${dayMonth(context, selectedDate)}',
                         ),
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          height: 1.35,
+                          color: theme.textTheme.bodyLarge!.color,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        loc.lecturesCount(sessions.length),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(Icons.person_outline, size: 16, color: secColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      doctorName,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: secColor,
-                        fontWeight: FontWeight.w500,
-                      ),
+                const SizedBox(height: 16),
+                if (sessions.isEmpty)
+                  EmptyState(
+                    icon: Icons.event_busy_outlined,
+                    message: loc.noLectures,
+                  )
+                else
+                  for (final session in sessions) ...<Widget>[
+                    SessionCard(
+                      session: session,
+                      course: AppData.courseByCode(session.courseCode),
                     ),
-                    const SizedBox(width: 16),
-                    Icon(Icons.location_on_outlined, size: 16, color: secColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      room,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: secColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    const SizedBox(height: 12),
                   ],
-                ),
               ],
             ),
           ),
-          Container(
-            height: 50,
-            width: 1,
-            color: borderColor,
-            margin: const EdgeInsets.symmetric(horizontal: 16),
+        ),
+      ),
+    );
+  }
+}
+
+class _DayChip extends StatelessWidget {
+  const _DayChip({
+    required this.date,
+    required this.label,
+    required this.hasSessions,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final DateTime date;
+  final String label;
+  final bool hasSessions;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final selectedColor = theme.colorScheme.primary;
+    final unselectedColor = theme.colorScheme.surfaceContainerHighest;
+    final textColor = theme.textTheme.bodyLarge!.color!;
+    final secondary = theme.textTheme.bodyMedium!.color!;
+
+    return Material(
+      color: selected ? selectedColor : unselectedColor,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 78,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? selectedColor : theme.dividerColor,
+            ),
           ),
-          Column(
-            children: [
-              Icon(Icons.access_time, color: secColor, size: 18),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w500,
+                  color: selected ? Colors.white70 : secondary,
+                ),
+              ),
               const SizedBox(height: 4),
               Text(
-                time,
+                '${date.day}',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 19,
+                  height: 1,
                   fontWeight: FontWeight.w700,
-                  color: textColor,
+                  color: selected ? Colors.white : textColor,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Colors.white
+                      : hasSessions
+                      ? AppTheme.warmOrange
+                      : Colors.transparent,
+                  shape: BoxShape.circle,
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -101,8 +101,14 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In ar, this message translates to:
-  /// **'يوني ميت'**
+  /// **'UniMate'**
   String get appName;
+
+  /// No description provided for @tagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيقك في الحياة الجامعية'**
+  String get tagline;
 
   /// No description provided for @home.
   ///
@@ -122,23 +128,35 @@ abstract class AppLocalizations {
   /// **'المقررات'**
   String get courses;
 
+  /// No description provided for @results.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get results;
+
   /// No description provided for @profile.
   ///
   /// In ar, this message translates to:
   /// **'حسابي'**
   String get profile;
 
-  /// No description provided for @goodMorning.
+  /// No description provided for @announcements.
   ///
   /// In ar, this message translates to:
-  /// **'صباح الخير، أنيس'**
-  String get goodMorning;
+  /// **'الإعلانات'**
+  String get announcements;
 
-  /// No description provided for @readyForNewDay.
+  /// No description provided for @comingSoon.
   ///
   /// In ar, this message translates to:
-  /// **'جاهز ليوم دراسي جديد؟'**
-  String get readyForNewDay;
+  /// **'هذه الميزة غير متاحة بعد'**
+  String get comingSoon;
+
+  /// No description provided for @noResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج'**
+  String get noResults;
 
   /// No description provided for @today.
   ///
@@ -146,89 +164,155 @@ abstract class AppLocalizations {
   /// **'اليوم'**
   String get today;
 
-  /// No description provided for @august20.
+  /// No description provided for @yesterday.
   ///
   /// In ar, this message translates to:
-  /// **'أغسطس 20'**
-  String get august20;
+  /// **'أمس'**
+  String get yesterday;
 
-  /// No description provided for @upcomingLecture.
+  /// No description provided for @goodMorning.
   ///
   /// In ar, this message translates to:
-  /// **'المحاضرة القادمة'**
-  String get upcomingLecture;
+  /// **'صباح الخير'**
+  String get goodMorning;
 
-  /// No description provided for @startsIn.
+  /// No description provided for @goodAfternoon.
   ///
   /// In ar, this message translates to:
-  /// **'تبدأ بعد 25 دقيقة'**
-  String get startsIn;
+  /// **'مساء الخير'**
+  String get goodAfternoon;
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير'**
+  String get goodEvening;
+
+  /// No description provided for @gpaCumulative.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل التراكمي'**
+  String get gpaCumulative;
+
+  /// No description provided for @progressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنجاز'**
+  String get progressLabel;
+
+  /// No description provided for @excellentPerformance.
+  ///
+  /// In ar, this message translates to:
+  /// **'أداؤك ممتاز، استمر!'**
+  String get excellentPerformance;
+
+  /// No description provided for @creditHoursValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} ساعة معتمدة'**
+  String creditHoursValue(int hours);
+
+  /// No description provided for @levelValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى {level}'**
+  String levelValue(int level);
+
+  /// No description provided for @grades.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرجات'**
+  String get grades;
+
+  /// No description provided for @coursesProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدمك في المواد'**
+  String get coursesProgress;
+
+  /// No description provided for @firstSemester.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل الأول'**
+  String get firstSemester;
+
+  /// No description provided for @secondSemester.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل الثاني'**
+  String get secondSemester;
+
+  /// No description provided for @summerSemester.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل الصيفي'**
+  String get summerSemester;
 
   /// No description provided for @coursesCount.
   ///
   /// In ar, this message translates to:
-  /// **'مواد'**
-  String get coursesCount;
+  /// **'{count} مقررات'**
+  String coursesCount(int count);
 
-  /// No description provided for @tasksCount.
+  /// No description provided for @newAnnouncementsCount.
   ///
   /// In ar, this message translates to:
-  /// **'مهام'**
-  String get tasksCount;
+  /// **'{count} إعلانات جديدة'**
+  String newAnnouncementsCount(int count);
 
-  /// No description provided for @examsCount.
+  /// No description provided for @noLectures.
   ///
   /// In ar, this message translates to:
-  /// **'اختبارات'**
-  String get examsCount;
+  /// **'لا توجد محاضرات'**
+  String get noLectures;
 
-  /// No description provided for @academicProgress.
+  /// No description provided for @announcementsTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تقدمك الدراسي'**
-  String get academicProgress;
+  /// **'الإعلانات'**
+  String get announcementsTitle;
 
-  /// No description provided for @performanceExcellent.
+  /// No description provided for @all.
   ///
   /// In ar, this message translates to:
-  /// **'أداؤك هذا الفصل ممتاز'**
-  String get performanceExcellent;
+  /// **'الكل'**
+  String get all;
 
-  /// No description provided for @upcomingTasks.
+  /// No description provided for @postponeLecture.
   ///
   /// In ar, this message translates to:
-  /// **'المهام القادمة'**
-  String get upcomingTasks;
+  /// **'تأجيل محاضرة'**
+  String get postponeLecture;
 
-  /// No description provided for @viewAllTasks.
+  /// No description provided for @upcomingExam.
   ///
   /// In ar, this message translates to:
-  /// **'عرض جميع المهام'**
-  String get viewAllTasks;
+  /// **'اختبار قادم'**
+  String get upcomingExam;
 
-  /// No description provided for @latestAnnouncement.
+  /// No description provided for @holiday.
   ///
   /// In ar, this message translates to:
-  /// **'آخر إعلان'**
-  String get latestAnnouncement;
+  /// **'إجازة'**
+  String get holiday;
 
-  /// No description provided for @announcementPostponed.
+  /// No description provided for @fees.
   ///
   /// In ar, this message translates to:
-  /// **'تأجيل محاضرة قواعد البيانات'**
-  String get announcementPostponed;
+  /// **'رسوم'**
+  String get fees;
 
-  /// No description provided for @announcementSender.
+  /// No description provided for @newBadge.
   ///
   /// In ar, this message translates to:
-  /// **'من: د. محمد سليمان'**
-  String get announcementSender;
+  /// **'جديد'**
+  String get newBadge;
 
-  /// No description provided for @viewMore.
+  /// No description provided for @noAnnouncementsInCategory.
   ///
   /// In ar, this message translates to:
-  /// **'عرض المزيد'**
-  String get viewMore;
+  /// **'لا توجد إعلانات في هذا التصنيف'**
+  String get noAnnouncementsInCategory;
 
   /// No description provided for @scheduleTitle.
   ///
@@ -239,56 +323,26 @@ abstract class AppLocalizations {
   /// No description provided for @scheduleSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'جدولك الأسبوعي لهذا الفصل'**
+  /// **'الفصل الأول · تقنية المعلومات'**
   String get scheduleSubtitle;
 
-  /// No description provided for @sat.
+  /// No description provided for @tapDay.
   ///
   /// In ar, this message translates to:
-  /// **'السبت'**
-  String get sat;
+  /// **'اضغط على اليوم'**
+  String get tapDay;
 
-  /// No description provided for @sun.
+  /// No description provided for @lecturesOnDate.
   ///
   /// In ar, this message translates to:
-  /// **'الأحد'**
-  String get sun;
+  /// **'محاضرات {date}'**
+  String lecturesOnDate(String date);
 
-  /// No description provided for @mon.
+  /// No description provided for @lecturesCount.
   ///
   /// In ar, this message translates to:
-  /// **'الاثنين'**
-  String get mon;
-
-  /// No description provided for @tue.
-  ///
-  /// In ar, this message translates to:
-  /// **'الثلاثاء'**
-  String get tue;
-
-  /// No description provided for @wed.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأربعاء'**
-  String get wed;
-
-  /// No description provided for @thu.
-  ///
-  /// In ar, this message translates to:
-  /// **'الخميس'**
-  String get thu;
-
-  /// No description provided for @todayLectures.
-  ///
-  /// In ar, this message translates to:
-  /// **'محاضرات اليوم'**
-  String get todayLectures;
-
-  /// No description provided for @noMoreLectures.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد محاضرات إضافية لليوم'**
-  String get noMoreLectures;
+  /// **'{count} محاضرات'**
+  String lecturesCount(int count);
 
   /// No description provided for @lecture.
   ///
@@ -302,6 +356,60 @@ abstract class AppLocalizations {
   /// **'معمل'**
   String get lab;
 
+  /// No description provided for @lectureRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعة'**
+  String get lectureRoom;
+
+  /// No description provided for @labRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'معمل'**
+  String get labRoom;
+
+  /// No description provided for @sat.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبت'**
+  String get sat;
+
+  /// No description provided for @sun.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحد'**
+  String get sun;
+
+  /// No description provided for @mon.
+  ///
+  /// In ar, this message translates to:
+  /// **'اثنين'**
+  String get mon;
+
+  /// No description provided for @tue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاثاء'**
+  String get tue;
+
+  /// No description provided for @wed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أربعاء'**
+  String get wed;
+
+  /// No description provided for @thu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خميس'**
+  String get thu;
+
+  /// No description provided for @fri.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعة'**
+  String get fri;
+
   /// No description provided for @coursesTitle.
   ///
   /// In ar, this message translates to:
@@ -311,26 +419,20 @@ abstract class AppLocalizations {
   /// No description provided for @coursesSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'جميع موادك الدراسية'**
+  /// **'الفصل الأول · تخصص تقنية المعلومات'**
   String get coursesSubtitle;
 
   /// No description provided for @searchCourse.
   ///
   /// In ar, this message translates to:
-  /// **'البحث عن مادة...'**
+  /// **'ابحث عن مادة أو دكتور'**
   String get searchCourse;
 
-  /// No description provided for @coursesList.
+  /// No description provided for @courseMeta.
   ///
   /// In ar, this message translates to:
-  /// **'قائمة المواد'**
-  String get coursesList;
-
-  /// No description provided for @registeredCourses.
-  ///
-  /// In ar, this message translates to:
-  /// **'مواد مسجلة'**
-  String get registeredCourses;
+  /// **'{hours} ساعات معتمدة · {lectures} محاضرات'**
+  String courseMeta(int hours, int lectures);
 
   /// No description provided for @viewDetails.
   ///
@@ -356,137 +458,149 @@ abstract class AppLocalizations {
   /// **'نسبة الإنجاز'**
   String get completionRate;
 
+  /// No description provided for @lectures.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحاضرات'**
+  String get lectures;
+
   /// No description provided for @references.
   ///
   /// In ar, this message translates to:
   /// **'المراجع'**
   String get references;
 
-  /// No description provided for @externalLink.
+  /// No description provided for @lectureNumber.
   ///
   /// In ar, this message translates to:
-  /// **'رابط خارجي'**
-  String get externalLink;
+  /// **'المحاضرة {number}'**
+  String lectureNumber(int number);
 
-  /// No description provided for @tasksTitle.
+  /// No description provided for @downloadStarted.
   ///
   /// In ar, this message translates to:
-  /// **'المهام'**
-  String get tasksTitle;
+  /// **'تم بدء التحميل'**
+  String get downloadStarted;
 
-  /// No description provided for @yourAssignments.
+  /// No description provided for @fullCourseFile.
   ///
   /// In ar, this message translates to:
-  /// **'واجباتك الدراسية'**
-  String get yourAssignments;
+  /// **'ملف المقرر الكامل'**
+  String get fullCourseFile;
 
-  /// No description provided for @trackAssignments.
+  /// No description provided for @fullCourseFileDescription.
   ///
   /// In ar, this message translates to:
-  /// **'تابع واجباتك ومواعيد التسليم'**
-  String get trackAssignments;
+  /// **'يشمل جميع محاضرات المادة في ملف واحد'**
+  String get fullCourseFileDescription;
 
-  /// No description provided for @searchTask.
+  /// No description provided for @downloadFile.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث عن مهمة...'**
-  String get searchTask;
+  /// **'تحميل الملف'**
+  String get downloadFile;
 
-  /// No description provided for @all.
+  /// No description provided for @resultTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الكل'**
-  String get all;
+  /// **'النتيجة'**
+  String get resultTitle;
 
-  /// No description provided for @upcoming.
+  /// No description provided for @resultSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'القادمة'**
-  String get upcoming;
+  /// **'الفصل الأول · تقنية المعلومات'**
+  String get resultSubtitle;
 
-  /// No description provided for @completed.
+  /// No description provided for @verifyIdentity.
   ///
   /// In ar, this message translates to:
-  /// **'مكتملة'**
-  String get completed;
+  /// **'تحقق من هويتك'**
+  String get verifyIdentity;
 
-  /// No description provided for @tasksList.
+  /// No description provided for @verifySubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'قائمة الواجبات'**
-  String get tasksList;
+  /// **'أدخل بريدك الجامعي ورقمك الجامعي لعرض درجاتك النصفي والعملي'**
+  String get verifySubtitle;
 
-  /// No description provided for @celebrateAchievements.
+  /// No description provided for @universityEmail.
   ///
   /// In ar, this message translates to:
-  /// **'احتفل بإنجازاتك!'**
-  String get celebrateAchievements;
+  /// **'البريد الجامعي'**
+  String get universityEmail;
 
-  /// No description provided for @finishTasksMotivation.
+  /// No description provided for @universityNumber.
   ///
   /// In ar, this message translates to:
-  /// **'أنه مهامك اليوم لترفع معدلك\nالتراكمي وتصل لمرتبة الشرف.'**
-  String get finishTasksMotivation;
+  /// **'الرقم الجامعي'**
+  String get universityNumber;
 
-  /// No description provided for @examsTitle.
+  /// No description provided for @universityNumberHint.
   ///
   /// In ar, this message translates to:
-  /// **'الاختبارات'**
-  String get examsTitle;
+  /// **'مثال: 2024001'**
+  String get universityNumberHint;
 
-  /// No description provided for @yourExams.
+  /// No description provided for @resultEmailHint.
   ///
   /// In ar, this message translates to:
-  /// **'اختباراتك'**
-  String get yourExams;
+  /// **'name@university.edu'**
+  String get resultEmailHint;
 
-  /// No description provided for @trackExams.
+  /// No description provided for @showResult.
   ///
   /// In ar, this message translates to:
-  /// **'تابع اختباراتك ونتائجك الأكاديمية بدقة'**
-  String get trackExams;
+  /// **'عرض النتيجة'**
+  String get showResult;
 
-  /// No description provided for @previous.
+  /// No description provided for @resultPrivacy.
   ///
   /// In ar, this message translates to:
-  /// **'السابقة'**
-  String get previous;
+  /// **'تظهر النتيجة لصاحب الحساب فقط، ويجب أن تطابق بياناتك سجلات الجامعة.'**
+  String get resultPrivacy;
 
-  /// No description provided for @upcomingExamsTitle.
+  /// No description provided for @myResult.
   ///
   /// In ar, this message translates to:
-  /// **'الاختبارات القادمة'**
-  String get upcomingExamsTitle;
+  /// **'نتيجتي'**
+  String get myResult;
 
-  /// No description provided for @watchDeadlines.
+  /// No description provided for @myResultSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'انتبه للمواعيد'**
-  String get watchDeadlines;
+  /// **'الفصل الأول · النصفي والعملي'**
+  String get myResultSubtitle;
 
-  /// No description provided for @details.
+  /// No description provided for @hide.
   ///
   /// In ar, this message translates to:
-  /// **'التفاصيل'**
-  String get details;
+  /// **'إخفاء'**
+  String get hide;
 
-  /// No description provided for @academicAdvice.
+  /// No description provided for @midterm.
   ///
   /// In ar, this message translates to:
-  /// **'نصيحة أكاديمية'**
-  String get academicAdvice;
+  /// **'النصفي'**
+  String get midterm;
 
-  /// No description provided for @reviewAdvice.
+  /// No description provided for @practical.
   ///
   /// In ar, this message translates to:
-  /// **'المراجعة المبكرة تساعدك على تذكر المعلومات بنسبة 70% أكثر. ابدأ مراجعة Database Quiz اليوم!'**
-  String get reviewAdvice;
+  /// **'العملي'**
+  String get practical;
 
-  /// No description provided for @browseStudyResources.
+  /// No description provided for @invalidStudentData.
   ///
   /// In ar, this message translates to:
-  /// **'تصفح مصادر المذاكرة'**
-  String get browseStudyResources;
+  /// **'يرجى التحقق من البريد الجامعي والرقم الجامعي'**
+  String get invalidStudentData;
+
+  /// No description provided for @universityNumberRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الرقم الجامعي'**
+  String get universityNumberRequired;
 
   /// No description provided for @gradesAndGpa.
   ///
@@ -500,35 +614,17 @@ abstract class AppLocalizations {
   /// **'المعدل التراكمي (GPA)'**
   String get gpa;
 
-  /// No description provided for @excellentPerformance.
-  ///
-  /// In ar, this message translates to:
-  /// **'أداؤك ممتاز، استمر!'**
-  String get excellentPerformance;
-
-  /// No description provided for @firstSemester.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفصل الأول'**
-  String get firstSemester;
-
-  /// No description provided for @secondSemester.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفصل الثاني'**
-  String get secondSemester;
-
-  /// No description provided for @summerSemester.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفصل الصيفي'**
-  String get summerSemester;
-
   /// No description provided for @academicRecord.
   ///
   /// In ar, this message translates to:
   /// **'السجل الأكاديمي للفصل'**
   String get academicRecord;
+
+  /// No description provided for @hoursCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} ساعات'**
+  String hoursCount(int hours);
 
   /// No description provided for @printAcademicRecord.
   ///
@@ -536,29 +632,449 @@ abstract class AppLocalizations {
   /// **'طباعة السجل الأكاديمي'**
   String get printAcademicRecord;
 
-  /// No description provided for @announcementsTitle.
+  /// No description provided for @printStarted.
   ///
   /// In ar, this message translates to:
-  /// **'الإعلانات'**
-  String get announcementsTitle;
+  /// **'تم إرسال السجل للطباعة'**
+  String get printStarted;
 
-  /// No description provided for @academic.
+  /// No description provided for @noGrades.
   ///
   /// In ar, this message translates to:
-  /// **'أكاديمي'**
-  String get academic;
+  /// **'لا توجد درجات'**
+  String get noGrades;
 
-  /// No description provided for @urgent.
+  /// No description provided for @profileTitle.
   ///
   /// In ar, this message translates to:
-  /// **'عاجل'**
-  String get urgent;
+  /// **'الملف الشخصي'**
+  String get profileTitle;
 
-  /// No description provided for @general.
+  /// No description provided for @majorLevel.
   ///
   /// In ar, this message translates to:
-  /// **'عام'**
-  String get general;
+  /// **'تقنية المعلومات · المستوى {level}'**
+  String majorLevel(int level);
+
+  /// No description provided for @alerts.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه'**
+  String get alerts;
+
+  /// No description provided for @hours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعة'**
+  String get hours;
+
+  /// No description provided for @gpaShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل'**
+  String get gpaShort;
+
+  /// No description provided for @personalInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلومات الشخصية'**
+  String get personalInfo;
+
+  /// No description provided for @notifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notifications;
+
+  /// No description provided for @language.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get language;
+
+  /// No description provided for @darkMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع الداكن'**
+  String get darkMode;
+
+  /// No description provided for @privacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية'**
+  String get privacy;
+
+  /// No description provided for @settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settings;
+
+  /// No description provided for @languageArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get languageArabic;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @logout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get logout;
+
+  /// No description provided for @logoutQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد تسجيل الخروج من حسابك؟'**
+  String get logoutQuestion;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبًا بعودتك'**
+  String get welcomeBack;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك للمتابعة'**
+  String get loginSubtitle;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get emailLabel;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'student@university.edu'**
+  String get emailHint;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال البريد الإلكتروني'**
+  String get emailRequired;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة البريد الإلكتروني غير صحيحة'**
+  String get emailInvalid;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال كلمة المرور'**
+  String get passwordRequired;
+
+  /// No description provided for @passwordMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن لا تقل كلمة المرور عن 6 أرقام أو أحرف'**
+  String get passwordMin;
+
+  /// No description provided for @signIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get signIn;
+
+  /// No description provided for @loginSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الدخول بنجاح!'**
+  String get loginSuccess;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب جديد'**
+  String get createAccount;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get forgotPassword;
+
+  /// No description provided for @orSignInWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو سجّل مع'**
+  String get orSignInWith;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب جديد'**
+  String get registerTitle;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيقك الأكاديمي المثالي لتنظيم دراستك\nوتحقيق أهدافك بذكاء'**
+  String get registerSubtitle;
+
+  /// No description provided for @basicInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات الأساسية'**
+  String get basicInfo;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get fullNameLabel;
+
+  /// No description provided for @fullNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسمك الثلاثي'**
+  String get fullNameHint;
+
+  /// No description provided for @fullNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال اسمك الكامل'**
+  String get fullNameRequired;
+
+  /// No description provided for @studentIdLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الجامعي'**
+  String get studentIdLabel;
+
+  /// No description provided for @studentIdHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'4410...'**
+  String get studentIdHint;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get requiredField;
+
+  /// No description provided for @majorLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصص'**
+  String get majorLabel;
+
+  /// No description provided for @majorHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'هندسة...'**
+  String get majorHint;
+
+  /// No description provided for @securitySection.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمان الحساب'**
+  String get securitySection;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة المرور'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @confirmPasswordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تأكيد كلمة المرور'**
+  String get confirmPasswordRequired;
+
+  /// No description provided for @passwordsMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمات المرور غير متطابقة'**
+  String get passwordsMismatch;
+
+  /// No description provided for @createAccountButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحساب'**
+  String get createAccountButton;
+
+  /// No description provided for @registerSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الحساب بنجاح!'**
+  String get registerSuccess;
+
+  /// No description provided for @orRegisterWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو التسجيل بواسطة'**
+  String get orRegisterWith;
+
+  /// No description provided for @microsoft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مايكروسوفت'**
+  String get microsoft;
+
+  /// No description provided for @google.
+  ///
+  /// In ar, this message translates to:
+  /// **'جوجل'**
+  String get google;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك حساب بالفعل؟'**
+  String get haveAccount;
+
+  /// No description provided for @signInLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get signInLink;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريدك الجامعي وسنرسل لك رمز تحقق\nلإعادة تعيين كلمة المرور'**
+  String get forgotSubtitle;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال رمز التحقق'**
+  String get sendCode;
+
+  /// No description provided for @codeSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال رمز التحقق إلى بريدك الإلكتروني'**
+  String get codeSent;
+
+  /// No description provided for @verificationCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق'**
+  String get verificationCode;
+
+  /// No description provided for @otpSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز المكوّن من 4 أرقام المُرسل إلى'**
+  String get otpSubtitle;
+
+  /// No description provided for @enterFullCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال رمز التحقق كاملاً'**
+  String get enterFullCode;
+
+  /// No description provided for @invalidCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز التحقق غير صحيح'**
+  String get invalidCode;
+
+  /// No description provided for @verifyCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الرمز'**
+  String get verifyCode;
+
+  /// No description provided for @resendQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تستلم الرمز؟'**
+  String get resendQuestion;
+
+  /// No description provided for @resend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال'**
+  String get resend;
+
+  /// No description provided for @resendSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إعادة إرسال الرمز'**
+  String get resendSent;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير البريد الإلكتروني'**
+  String get changeEmail;
+
+  /// No description provided for @newPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة مرور جديدة'**
+  String get newPasswordTitle;
+
+  /// No description provided for @newPasswordSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر كلمة مرور قوية لحماية حسابك\nولا تشاركها مع أي شخص'**
+  String get newPasswordSubtitle;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة'**
+  String get newPasswordLabel;
+
+  /// No description provided for @savePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كلمة المرور'**
+  String get savePassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير كلمة المرور بنجاح!'**
+  String get passwordChanged;
+
+  /// No description provided for @rememberPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكرت كلمة المرور؟'**
+  String get rememberPassword;
+
+  /// No description provided for @otpTimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds} ث'**
+  String otpTimer(int seconds);
 }
 
 class _AppLocalizationsDelegate

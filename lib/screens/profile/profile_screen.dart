@@ -1,199 +1,343 @@
-// lib/screens/profile/profile_screen.dart
 import 'package:flutter/material.dart';
+
+import '../../core/app_settings.dart';
 import '../../core/app_theme.dart';
-import '../../main.dart'; // للوصول لـ localeNotifier و themeNotifier
+import '../../data/app_data.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../widgets/app_setting_item.dart';
+import '../../widgets/responsive.dart';
 import '../login/login_screen.dart';
 
-class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key, this.onOpenAnnouncements});
 
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
+  final VoidCallback? onOpenAnnouncements;
 
-class _ProfileScreenState extends State<ProfileScreen> {
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _toggleLanguage() {
+    final isArabic = localeNotifier.value.languageCode == 'ar';
+    localeNotifier.value = isArabic ? const Locale('en') : const Locale('ar');
+  }
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: theme.cardColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(loc.logout),
+          content: Text(loc.logoutQuestion),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(loc.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(
+                loc.logout,
+                style: const TextStyle(color: AppTheme.danger),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute<void>(builder: (context) => const LoginScreen()),
+      (Route<dynamic> route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = Theme.of(context).scaffoldBackgroundColor;
-    final cardColor = Theme.of(context).cardColor;
-    final textColor = Theme.of(context).textTheme.bodyLarge!.color!;
-    final secondaryTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
-    final borderColor = Theme.of(context).dividerColor;
-
-    // قراءة اللغة الحالية
-    final isArabic = localeNotifier.value.languageCode == 'ar';
+    final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
+    final languageCode = loc.localeName;
+    final isDark = theme.brightness == Brightness.dark;
+    final isArabic = languageCode == 'ar';
 
     return Scaffold(
-      backgroundColor: bgColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
-          child: Column(
-            children: [
-              Text(isArabic ? 'الملف الشخصي' : 'Profile', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: textColor)),
-              const SizedBox(height: 24),
-              
-              Stack(
-                alignment: Alignment.bottomRight,
-                children: [
-                  const CircleAvatar(radius: 50, backgroundImage: NetworkImage('https://cdn-icons-png.flaticon.com/512/3135/3135715.png')),
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(color: cardColor, shape: BoxShape.circle),
-                    child: const Icon(Icons.fingerprint, color: AppTheme.warmOrange, size: 20),
+          padding: const EdgeInsets.only(bottom: 28),
+          child: ResponsiveCenter(
+            child: Column(
+              children: <Widget>[
+                const SizedBox(height: 16),
+                Text(
+                  loc.profileTitle,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    color: theme.textTheme.bodyLarge!.color,
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // جلبنا الاسم من التفضيلات المحفوظة
-              Text(isArabic ? 'أنيس محمد' : 'Anis Mohammed', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: textColor)),
-              Text('Information Technology • Level 4', style: TextStyle(fontSize: 13, color: secondaryTextColor)),
-              const SizedBox(height: 24),
-
-              Row(
-                children: [
-                  _buildStatItem('12', isArabic ? 'تنبيه' : 'Alerts', textColor, secondaryTextColor),
-                  _buildStatItem('96', isArabic ? 'ساعة' : 'Hours', textColor, secondaryTextColor),
-                  _buildStatItem('3.72', isArabic ? 'المعدل' : 'GPA', textColor, secondaryTextColor),
-                ],
-              ),
-              const SizedBox(height: 32),
-
-              _buildSettingItem(Icons.person_outline, isArabic ? 'المعلومات الشخصية' : 'Personal Info', cardColor, textColor, borderColor),
-              _buildSettingItem(Icons.notifications_none, isArabic ? 'الإشعارات' : 'Notifications', cardColor, textColor, borderColor, trailingText: '3'),
-              
-              // === زر تبديل اللغة ===
-              _buildSettingItem(
-                Icons.language, 
-                isArabic ? 'اللغة' : 'Language', 
-                cardColor, 
-                textColor, 
-                borderColor, 
-                trailingText: isArabic ? 'العربية' : 'English',
-                onTap: () {
-                  // هنا يتم تغيير اللغة بثانية واحدة
-                  localeNotifier.value = isArabic ? const Locale('en') : const Locale('ar');
-                }
-              ),
-              
-              // === زر تبديل الوضع الغامق والفاتح ===
-              _buildThemeToggleItem(cardColor, textColor, borderColor, isDark, isArabic),
-              
-              _buildSettingItem(Icons.shield_outlined, isArabic ? 'الخصوصية' : 'Privacy', cardColor, textColor, borderColor),
-              _buildSettingItem(Icons.settings_outlined, isArabic ? 'الإعدادات' : 'Settings', cardColor, textColor, borderColor),
-              
-              const SizedBox(height: 24),
-
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF2C2C2E) : AppTheme.charcoalGray.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: borderColor),
                 ),
-                child: Row(
-                  children: [
-                    Icon(Icons.security, color: isDark ? AppTheme.warmOrange : AppTheme.charcoalGray),
-                    const SizedBox(width: 12),
+                const SizedBox(height: 22),
+                _Avatar(languageCode: languageCode),
+                const SizedBox(height: 16),
+                Text(
+                  AppData.studentName(languageCode),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    color: theme.textTheme.bodyLarge!.color,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  loc.majorLevel(AppData.studentLevel),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: theme.textTheme.bodyMedium!.color,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: <Widget>[
                     Expanded(
-                      child: Text(
-                        isArabic ? 'تأكد من تحديث بريدك لتأمين حسابك الأكاديمي.' : 'Update your email to secure your academic account.', 
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: textColor)
+                      child: _StatBox(
+                        value: AppData.gpa.toStringAsFixed(2),
+                        label: loc.gpaShort,
                       ),
                     ),
-                    TextButton(onPressed: () {}, child: Text(isArabic ? 'تحديث' : 'Update', style: const TextStyle(color: AppTheme.warmOrange, fontWeight: FontWeight.w700))),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _StatBox(
+                        value: '${AppData.completedHours}',
+                        label: loc.hours,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _StatBox(
+                        value: '${AppData.alerts}',
+                        label: loc.alerts,
+                      ),
+                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 24),
-
-              // زر تسجيل الخروج الثابت
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // الرجوع لواجهة تسجيل الدخول مع تفريغ مسار التنقل بالكامل
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (context) => const LoginScreen()),
-                      (Route<dynamic> route) => false,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE65150),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                const SizedBox(height: 22),
+                AppSettingItem(
+                  icon: Icons.person_outline_rounded,
+                  title: loc.personalInfo,
+                  onTap: () => _showMessage(context, loc.comingSoon),
+                ),
+                AppSettingItem(
+                  icon: Icons.notifications_none_rounded,
+                  title: loc.notifications,
+                  trailing: _CountBadge(count: AppData.newAnnouncementsCount),
+                  onTap: onOpenAnnouncements ?? () {},
+                ),
+                AppSettingItem(
+                  icon: Icons.language_rounded,
+                  title: loc.language,
+                  trailingText: isArabic
+                      ? loc.languageArabic
+                      : loc.languageEnglish,
+                  onTap: _toggleLanguage,
+                ),
+                AppSettingItem(
+                  icon: Icons.dark_mode_outlined,
+                  title: loc.darkMode,
+                  showChevron: false,
+                  onTap: () => themeNotifier.value = isDark
+                      ? ThemeMode.light
+                      : ThemeMode.dark,
+                  trailing: Switch(
+                    value: isDark,
+                    activeThumbColor: theme.colorScheme.primary,
+                    activeTrackColor: theme.colorScheme.primary.withValues(
+                      alpha: 0.4,
+                    ),
+                    onChanged: (value) {
+                      themeNotifier.value = value
+                          ? ThemeMode.dark
+                          : ThemeMode.light;
+                    },
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.logout, color: Colors.white),
-                      const SizedBox(width: 8),
-                      Text(isArabic ? 'تسجيل الخروج' : 'Logout', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                    ],
+                ),
+                AppSettingItem(
+                  icon: Icons.shield_outlined,
+                  title: loc.privacy,
+                  onTap: () => _showMessage(context, loc.comingSoon),
+                ),
+                AppSettingItem(
+                  icon: Icons.settings_outlined,
+                  title: loc.settings,
+                  onTap: () => _showMessage(context, loc.comingSoon),
+                ),
+                AppSettingItem(
+                  icon: Icons.logout_rounded,
+                  title: loc.logout,
+                  showChevron: false,
+                  margin: EdgeInsets.zero,
+                  onTap: () => _confirmLogout(context),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.languageCode});
+
+  final String languageCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SizedBox(
+      width: 112,
+      height: 112,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppTheme.warmOrange.withValues(alpha: 0.16),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                AppData.studentInitial(languageCode),
+                style: const TextStyle(
+                  fontSize: 48,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.warmOrange,
+                ),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            bottom: 2,
+            end: 2,
+            child: Material(
+              color: theme.cardColor,
+              shape: CircleBorder(side: BorderSide(color: theme.dividerColor)),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () {
+                  ScaffoldMessenger.of(context)
+                    ..clearSnackBars()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(AppLocalizations.of(context)!.comingSoon),
+                      ),
+                    );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Icon(
+                    Icons.photo_camera_outlined,
+                    size: 18,
+                    color: AppTheme.warmOrange,
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatItem(String val, String label, Color textColor, Color secondaryColor) {
-    return Expanded(
-      child: Column(children: [
-        Text(val, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: textColor)),
-        Text(label, style: TextStyle(fontSize: 12, color: secondaryColor)),
-      ]),
-    );
-  }
-
-  // أضفنا onTap هنا لكي يصبح الزر قابلاً للضغط
-  Widget _buildSettingItem(IconData icon, String title, Color cardColor, Color textColor, Color borderColor, {String? trailingText, VoidCallback? onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(12), border: Border.all(color: borderColor)),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.grey),
-            const SizedBox(width: 12),
-            Text(title, style: TextStyle(fontWeight: FontWeight.w500, color: textColor)),
-            const Spacer(),
-            if (trailingText != null) Text(trailingText, style: const TextStyle(color: AppTheme.warmOrange, fontWeight: FontWeight.w600)),
-            const SizedBox(width: 8),
-            // الأيقونة تنعكس بناءً على اللغة!
-            Icon(Directionality.of(context) == TextDirection.rtl ? Icons.arrow_back_ios : Icons.arrow_forward_ios, size: 14, color: Colors.grey),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildThemeToggleItem(Color cardColor, Color textColor, Color borderColor, bool isDark, bool isArabic) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(12), border: Border.all(color: borderColor)),
-      child: Row(
-        children: [
-          Icon(isDark ? Icons.dark_mode : Icons.light_mode, color: isDark ? AppTheme.warmOrange : Colors.grey),
-          const SizedBox(width: 12),
-          Text(isArabic ? 'الوضع الغامق' : 'Dark Mode', style: TextStyle(fontWeight: FontWeight.w500, color: textColor)),
-          const Spacer(),
-          Switch(
-            value: isDark,
-            activeColor: AppTheme.warmOrange, 
-            onChanged: (value) {
-              themeNotifier.value = value ? ThemeMode.dark : ThemeMode.light;
-            },
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StatBox extends StatelessWidget {
+  const _StatBox({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Column(
+        children: <Widget>[
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                color: theme.textTheme.bodyLarge!.color,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                color: theme.textTheme.bodyMedium!.color,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        '$count',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

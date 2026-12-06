@@ -1,13 +1,17 @@
-// lib/screens/register/register_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/app_logo.dart';
-import '../layout/main_layout.dart'; // استيراد الشاشة الحاضنة للتنقل
+import '../../widgets/custom_button.dart';
+import '../../widgets/custom_text_field.dart';
+import '../../widgets/responsive.dart';
+import '../../widgets/social_button.dart';
+import '../layout/main_layout.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({Key? key}) : super(key: key);
+  const RegisterScreen({super.key});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -16,13 +20,13 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // متحكمات النصوص (Controllers)
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _studentIdController = TextEditingController();
   final TextEditingController _majorController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -38,255 +42,277 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
-    if (_formKey.currentState!.validate()) {
-      FocusScope.of(context).unfocus();
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'تم إنشاء الحساب بنجاح!',
-            style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.bold),
-          ),
-          backgroundColor: AppTheme.warmOrange,
-          duration: Duration(seconds: 1),
-        ),
-      );
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
-      // الانتقال الفعلي إلى الشاشة الحاضنة وإغلاق شاشات الدخول والتسجيل من الخلفية
-      Future.delayed(const Duration(seconds: 1), () {
-        if (!mounted) return;
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (context) => const MainLayout()),
-          (Route<dynamic> route) => false, // تنظيف مسار التنقل (History)
-        );
-      });
+  void _handleRegister() {
+    if (!_formKey.currentState!.validate()) {
+      return;
     }
+    FocusScope.of(context).unfocus();
+    final loc = AppLocalizations.of(context)!;
+    _showMessage(loc.registerSuccess);
+
+    Future<void>.delayed(const Duration(milliseconds: 700), () {
+      if (!mounted) {
+        return;
+      }
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute<void>(builder: (context) => const MainLayout()),
+        (Route<dynamic> route) => false,
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl, // لضمان اتجاه التطبيق باللغة العربية
-      child: Scaffold(
-        backgroundColor: AppTheme.lightBackground,
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
+    final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 28),
+          child: ResponsiveCenter(
+            maxWidth: 520,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 1. زر الرجوع
-                  _buildTopBar(),
-                  const SizedBox(height: 20),
-
-                  // 2. الشعار والعناوين
-                  _buildHeader(),
-                  const SizedBox(height: 32),
-
-                  // 3. البيانات الأساسية
-                  _buildSectionTitle('البيانات الأساسية'),
-                  const SizedBox(height: 16),
-                  _buildFieldLabel('الاسم الكامل'),
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      const Spacer(),
+                      AppBackButton(onPressed: () => Navigator.pop(context)),
+                    ],
+                  ),
                   const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _fullNameController,
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
-                    textInputAction: TextInputAction.next,
-                    style: _fieldTextStyle,
-                    validator: (value) => (value == null || value.isEmpty)
-                        ? 'يرجى إدخال اسمك الكامل'
-                        : null,
-                    decoration: _buildInputDecoration(
-                      hintText: 'أدخل اسمك الثلاثي',
-                      icon: Icons.person_outline,
+                  const Center(child: AppLogo(size: 84)),
+                  const SizedBox(height: 10),
+                  Center(
+                    child: Text(
+                      loc.appName,
+                      style: TextStyle(
+                        color: theme.textTheme.bodyLarge!.color,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-
-                  _buildFieldLabel('البريد الإلكتروني الجامعي'),
+                  const SizedBox(height: 18),
+                  Text(
+                    loc.registerTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: theme.textTheme.bodyLarge!.color,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  TextFormField(
+                  Text(
+                    loc.registerSubtitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: theme.textTheme.bodyMedium!.color,
+                      fontSize: 13,
+                      height: 1.7,
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  _SectionTitle(title: loc.basicInfo),
+                  const SizedBox(height: 16),
+                  CustomTextField(
+                    label: loc.fullNameLabel,
+                    hintText: loc.fullNameHint,
+                    icon: Icons.person_outline_rounded,
+                    controller: _fullNameController,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) =>
+                        (value == null || value.trim().isEmpty)
+                        ? loc.fullNameRequired
+                        : null,
+                  ),
+                  const SizedBox(height: 16),
+                  CustomTextField(
+                    label: loc.universityEmail,
+                    hintText: loc.emailHint,
+                    icon: Icons.mail_outline_rounded,
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
                     textInputAction: TextInputAction.next,
-                    style: _fieldTextStyle,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'يرجى إدخال البريد الإلكتروني';
+                        return loc.emailRequired;
                       }
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                          .hasMatch(value)) {
-                        return 'صيغة البريد الإلكتروني غير صحيحة';
+                      if (!RegExp(
+                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                      ).hasMatch(value)) {
+                        return loc.emailInvalid;
                       }
                       return null;
                     },
-                    decoration: _buildInputDecoration(
-                      hintText: 'student@university.edu.sa',
-                      icon: Icons.mail_outline,
-                    ),
                   ),
                   const SizedBox(height: 16),
-
-                  // الرقم الجامعي والتخصص جنباً إلى جنب
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildFieldLabel('الرقم الجامعي'),
-                            const SizedBox(height: 8),
-                            TextFormField(
-                              controller: _studentIdController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              textAlign: TextAlign.right,
-                              textDirection: TextDirection.rtl,
-                              textInputAction: TextInputAction.next,
-                              style: _fieldTextStyle,
-                              validator: (value) =>
-                                  (value == null || value.isEmpty) ? 'مطلوب' : null,
-                              decoration: _buildInputDecoration(
-                                hintText: '4410...',
-                                icon: Icons.badge_outlined,
-                              ),
-                            ),
+                        child: CustomTextField(
+                          label: loc.studentIdLabel,
+                          hintText: loc.studentIdHint,
+                          icon: Icons.badge_outlined,
+                          controller: _studentIdController,
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.next,
+                          inputFormatters: <TextInputFormatter>[
+                            FilteringTextInputFormatter.digitsOnly,
                           ],
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? loc.requiredField
+                              : null,
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildFieldLabel('التخصص'),
-                            const SizedBox(height: 8),
-                            TextFormField(
-                              controller: _majorController,
-                              textAlign: TextAlign.right,
-                              textDirection: TextDirection.rtl,
-                              textInputAction: TextInputAction.next,
-                              style: _fieldTextStyle,
-                              validator: (value) =>
-                                  (value == null || value.isEmpty) ? 'مطلوب' : null,
-                              decoration: _buildInputDecoration(
-                                hintText: 'هندسة...',
-                                icon: Icons.menu_book_outlined,
-                              ),
-                            ),
-                          ],
+                        child: CustomTextField(
+                          label: loc.majorLabel,
+                          hintText: loc.majorHint,
+                          icon: Icons.menu_book_outlined,
+                          controller: _majorController,
+                          textInputAction: TextInputAction.next,
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? loc.requiredField
+                              : null,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 28),
-
-                  // 4. كلمة المرور
-                  _buildSectionTitle('أمان الحساب'),
+                  const SizedBox(height: 26),
+                  _SectionTitle(title: loc.securitySection),
                   const SizedBox(height: 16),
-                  _buildFieldLabel('كلمة المرور'),
-                  const SizedBox(height: 8),
-                  TextFormField(
+                  CustomTextField(
+                    label: loc.passwordLabel,
+                    hintText: '••••••••',
                     controller: _passwordController,
                     obscureText: _obscurePassword,
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
                     textInputAction: TextInputAction.next,
-                    style: _fieldTextStyle,
+                    icon: Icons.lock_outline_rounded,
+                    suffixIcon: IconButton(
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: theme.textTheme.bodyMedium!.color,
+                        size: 20,
+                      ),
+                    ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'يرجى إدخال كلمة المرور';
+                        return loc.passwordRequired;
                       }
                       if (value.length < 6) {
-                        return 'يجب أن لا تقل عن 6 أحرف/أرقام';
+                        return loc.passwordMin;
                       }
                       return null;
                     },
-                    decoration: _buildInputDecoration(
-                      hintText: '••••••••',
-                      icon: Icons.lock_outline,
-                      suffixIcon: _buildEyeToggle(
-                        obscured: _obscurePassword,
-                        onPressed: () =>
-                            setState(() => _obscurePassword = !_obscurePassword),
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 16),
-
-                  _buildFieldLabel('تأكيد كلمة المرور'),
-                  const SizedBox(height: 8),
-                  TextFormField(
+                  CustomTextField(
+                    label: loc.confirmPasswordLabel,
+                    hintText: '••••••••',
                     controller: _confirmPasswordController,
                     obscureText: _obscureConfirmPassword,
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _handleRegister(),
-                    style: _fieldTextStyle,
+                    icon: Icons.lock_outline_rounded,
+                    suffixIcon: IconButton(
+                      onPressed: () => setState(
+                        () =>
+                            _obscureConfirmPassword = !_obscureConfirmPassword,
+                      ),
+                      icon: Icon(
+                        _obscureConfirmPassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: theme.textTheme.bodyMedium!.color,
+                        size: 20,
+                      ),
+                    ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'يرجى تأكيد كلمة المرور';
+                        return loc.confirmPasswordRequired;
                       }
                       if (value != _passwordController.text) {
-                        return 'كلمات المرور غير متطابقة';
+                        return loc.passwordsMismatch;
                       }
                       return null;
                     },
-                    decoration: _buildInputDecoration(
-                      hintText: '••••••••',
-                      icon: Icons.lock_outline,
-                      suffixIcon: _buildEyeToggle(
-                        obscured: _obscureConfirmPassword,
-                        onPressed: () => setState(
-                            () => _obscureConfirmPassword = !_obscureConfirmPassword),
-                      ),
-                    ),
                   ),
-                  const SizedBox(height: 32),
-
-                  // 5. زر إنشاء الحساب
-                  _buildPrimaryButton(),
-                  const SizedBox(height: 32),
-
-                  // 6. التسجيل بواسطة
-                  _buildDivider('أو التسجيل بواسطة'),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 26),
+                  CustomButton(
+                    label: loc.createAccountButton,
+                    onPressed: _handleRegister,
+                  ),
+                  const SizedBox(height: 26),
+                  _DividerLabel(label: loc.orRegisterWith),
+                  const SizedBox(height: 18),
                   Row(
-                    children: [
+                    children: <Widget>[
                       Expanded(
-                        child: _buildSocialButton(
-                          'جوجل',
-                          Icons.g_mobiledata,
-                          const Color(0xFFEA4335),
-                          iconSize: 32,
+                        child: SocialButton(
+                          label: loc.google,
+                          icon: Icons.g_mobiledata_rounded,
+                          iconColor: const Color(0xFFEA4335),
+                          iconSize: 26,
+                          onPressed: () => _showMessage(loc.comingSoon),
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: _buildSocialButton(
-                          'مايكروسوفت',
-                          Icons.window,
-                          Colors.grey.shade600,
+                        child: SocialButton(
+                          label: loc.microsoft,
+                          icon: Icons.window_rounded,
+                          iconColor: Colors.grey.shade600,
+                          onPressed: () => _showMessage(loc.comingSoon),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 28),
-
-                  // 7. رابط تسجيل الدخول
-                  _buildLoginLink(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        loc.haveAccount,
+                        style: TextStyle(
+                          color: theme.textTheme.bodyMedium!.color,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Text(
+                          loc.signInLink,
+                          style: TextStyle(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -295,282 +321,68 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ),
     );
   }
+}
 
-  // ==========================================
-  // قطع الواجهة
-  // ==========================================
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title});
 
-  static const TextStyle _fieldTextStyle = TextStyle(
-    color: AppTheme.charcoalGray,
-    fontWeight: FontWeight.w600,
-  );
+  final String title;
 
-  Widget _buildTopBar() {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: GestureDetector(
-        onTap: () => Navigator.pop(context),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.grey.shade200),
-          ),
-          child: const Icon(
-            Icons.arrow_back,
-            color: AppTheme.charcoalGray,
-            size: 20,
-          ),
-        ),
-      ),
-    );
-  }
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
 
-  Widget _buildHeader() {
-    return Column(
-      children: [
-        const AppLogo(size: 84),
-        const SizedBox(height: 14),
-        const Text(
-          'UniMate',
-          style: TextStyle(
-            color: AppTheme.charcoalGray,
-            fontSize: 24,
-            fontWeight: FontWeight.w700, // Cairo Bold
-          ),
-        ),
-        const SizedBox(height: 20),
-        const Text(
-          'إنشاء حساب جديد',
-          style: TextStyle(
-            color: AppTheme.charcoalGray,
-            fontSize: 22,
-            fontWeight: FontWeight.w700, // Cairo Bold
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'رفيقك الأكاديمي المثالي لتنظيم دراستك\nوتحقيق أهدافك بذكاء',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Colors.grey,
-            fontSize: 14,
-            height: 1.5,
-            fontWeight: FontWeight.w400, // Cairo Regular
-          ),
-        ),
-      ],
-    );
-  }
-
-  // عنوان قسم بخط برتقالي صغير + فاصل — لتنظيم الشاشة
-  Widget _buildSectionTitle(String title) {
     return Row(
-      children: [
+      children: <Widget>[
         Container(
           width: 4,
           height: 18,
           decoration: BoxDecoration(
-            color: AppTheme.warmOrange,
+            color: theme.colorScheme.primary,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 15,
+          style: TextStyle(
+            fontSize: 14.5,
             fontWeight: FontWeight.w700,
-            color: AppTheme.charcoalGray,
+            color: theme.textTheme.bodyLarge!.color,
           ),
         ),
         const SizedBox(width: 12),
-        Expanded(child: Divider(color: Colors.grey.shade300, thickness: 1)),
+        Expanded(child: Divider(color: theme.dividerColor, thickness: 1)),
       ],
     );
   }
+}
 
-  Widget _buildFieldLabel(String text) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: AppTheme.charcoalGray,
-        ),
-      ),
-    );
-  }
+class _DividerLabel extends StatelessWidget {
+  const _DividerLabel({required this.label});
 
-  Widget _buildEyeToggle({
-    required bool obscured,
-    required VoidCallback onPressed,
-  }) {
-    return IconButton(
-      icon: Icon(
-        obscured ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-        color: Colors.grey,
-        size: 20,
-      ),
-      onPressed: onPressed,
-    );
-  }
+  final String label;
 
-  Widget _buildPrimaryButton() {
-    return Container(
-      width: double.infinity,
-      height: 55,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.warmOrange.withOpacity(0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: _handleRegister,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.warmOrange,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-        child: const Text(
-          'إنشاء الحساب',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600, // Cairo SemiBold
-            color: Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
 
-  Widget _buildDivider(String label) {
     return Row(
-      children: [
-        Expanded(child: Divider(color: Colors.grey.shade300, thickness: 1)),
+      children: <Widget>[
+        Expanded(child: Divider(color: theme.dividerColor, thickness: 1)),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
             label,
-            style: const TextStyle(
-              color: Colors.grey,
-              fontSize: 13,
+            style: TextStyle(
+              color: theme.textTheme.bodyMedium!.color,
+              fontSize: 12.5,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
-        Expanded(child: Divider(color: Colors.grey.shade300, thickness: 1)),
+        Expanded(child: Divider(color: theme.dividerColor, thickness: 1)),
       ],
-    );
-  }
-
-  Widget _buildLoginLink() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Text(
-          'لديك حساب بالفعل؟',
-          style: TextStyle(
-            color: Colors.grey,
-            fontWeight: FontWeight.w500, // Cairo Medium
-            fontSize: 14,
-          ),
-        ),
-        const SizedBox(width: 4),
-        GestureDetector(
-          onTap: () {
-            // العودة لشاشة تسجيل الدخول
-            Navigator.pop(context);
-          },
-          child: const Text(
-            'تسجيل الدخول',
-            style: TextStyle(
-              color: AppTheme.warmOrange,
-              fontWeight: FontWeight.w700, // Cairo Bold
-              fontSize: 14,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSocialButton(
-    String text,
-    IconData icon,
-    Color iconColor, {
-    double iconSize = 22,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: iconColor, size: iconSize),
-          const SizedBox(width: 8),
-          Text(
-            text,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-              color: AppTheme.charcoalGray,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // أيقونة الحقل على اليمين (prefixIcon) لتطابق شاشة تسجيل الدخول
-  InputDecoration _buildInputDecoration({
-    required String hintText,
-    required IconData icon,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.w400),
-      prefixIcon: Icon(icon, color: Colors.grey),
-      suffixIcon: suffixIcon,
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: Colors.grey.shade200),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppTheme.warmOrange, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Colors.redAccent),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Colors.redAccent, width: 1.5),
-      ),
     );
   }
 }

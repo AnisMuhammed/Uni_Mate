@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'UniMate';
 
   @override
+  String get tagline => 'Your companion in university life';
+
+  @override
   String get home => 'Home';
 
   @override
@@ -21,64 +24,136 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courses => 'Courses';
 
   @override
+  String get results => 'Result';
+
+  @override
   String get profile => 'Profile';
 
   @override
-  String get goodMorning => 'Good Morning, Anis';
+  String get announcements => 'Announcements';
 
   @override
-  String get readyForNewDay => 'Ready for a new academic day?';
+  String get comingSoon => 'This feature is not available yet';
+
+  @override
+  String get noResults => 'No results found';
 
   @override
   String get today => 'Today';
 
   @override
-  String get august20 => 'August 20';
+  String get yesterday => 'Yesterday';
 
   @override
-  String get upcomingLecture => 'Upcoming Lecture';
+  String get goodMorning => 'Good morning';
 
   @override
-  String get startsIn => 'Starts in 25 mins';
+  String get goodAfternoon => 'Good afternoon';
 
   @override
-  String get coursesCount => 'Courses';
+  String get goodEvening => 'Good evening';
 
   @override
-  String get tasksCount => 'Tasks';
+  String get gpaCumulative => 'Cumulative GPA';
 
   @override
-  String get examsCount => 'Exams';
+  String get progressLabel => 'progress';
 
   @override
-  String get academicProgress => 'Academic Progress';
+  String get excellentPerformance => 'Excellent performance, keep it up!';
 
   @override
-  String get performanceExcellent => 'Your performance is excellent';
+  String creditHoursValue(int hours) {
+    return '$hours credit hours';
+  }
 
   @override
-  String get upcomingTasks => 'Upcoming Tasks';
+  String levelValue(int level) {
+    return 'Level $level';
+  }
 
   @override
-  String get viewAllTasks => 'View All Tasks';
+  String get grades => 'Grades';
 
   @override
-  String get latestAnnouncement => 'Latest Announcement';
+  String get coursesProgress => 'Your courses progress';
 
   @override
-  String get announcementPostponed => 'Database Lecture Postponed';
+  String get firstSemester => 'First semester';
 
   @override
-  String get announcementSender => 'From: Dr. Mohammed Sulaiman';
+  String get secondSemester => 'Second semester';
 
   @override
-  String get viewMore => 'View More';
+  String get summerSemester => 'Summer semester';
 
   @override
-  String get scheduleTitle => 'Class Schedule';
+  String coursesCount(int count) {
+    return '$count courses';
+  }
 
   @override
-  String get scheduleSubtitle => 'Your weekly schedule for this semester';
+  String newAnnouncementsCount(int count) {
+    return '$count new announcements';
+  }
+
+  @override
+  String get noLectures => 'No lectures';
+
+  @override
+  String get announcementsTitle => 'Announcements';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get postponeLecture => 'Lecture postponed';
+
+  @override
+  String get upcomingExam => 'Upcoming exam';
+
+  @override
+  String get holiday => 'Holiday';
+
+  @override
+  String get fees => 'Fees';
+
+  @override
+  String get newBadge => 'New';
+
+  @override
+  String get noAnnouncementsInCategory => 'No announcements in this category';
+
+  @override
+  String get scheduleTitle => 'Class schedule';
+
+  @override
+  String get scheduleSubtitle => 'First semester · Information Technology';
+
+  @override
+  String get tapDay => 'Tap a day';
+
+  @override
+  String lecturesOnDate(String date) {
+    return 'Lectures of $date';
+  }
+
+  @override
+  String lecturesCount(int count) {
+    return '$count lectures';
+  }
+
+  @override
+  String get lecture => 'Lecture';
+
+  @override
+  String get lab => 'Lab';
+
+  @override
+  String get lectureRoom => 'Room';
+
+  @override
+  String get labRoom => 'Lab';
 
   @override
   String get sat => 'Sat';
@@ -99,111 +174,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thu => 'Thu';
 
   @override
-  String get todayLectures => 'Today\'s Lectures';
+  String get fri => 'Fri';
 
   @override
-  String get noMoreLectures => 'No more lectures for today';
+  String get coursesTitle => 'Courses';
 
   @override
-  String get lecture => 'Lecture';
+  String get coursesSubtitle => 'First semester · Information Technology';
 
   @override
-  String get lab => 'Lab';
+  String get searchCourse => 'Search for a course or doctor';
 
   @override
-  String get coursesTitle => 'My Courses';
+  String courseMeta(int hours, int lectures) {
+    return '$hours credit hours · $lectures lectures';
+  }
 
   @override
-  String get coursesSubtitle => 'All your enrolled courses';
+  String get viewDetails => 'View details';
 
   @override
-  String get searchCourse => 'Search for a course...';
+  String get courseDetailsTitle => 'Course details';
 
   @override
-  String get coursesList => 'Courses List';
+  String get creditHours => 'Credit hours';
 
   @override
-  String get registeredCourses => 'Enrolled';
+  String get completionRate => 'Completion';
 
   @override
-  String get viewDetails => 'View Details';
-
-  @override
-  String get courseDetailsTitle => 'Course Details';
-
-  @override
-  String get creditHours => 'Credit Hours';
-
-  @override
-  String get completionRate => 'Completion Rate';
+  String get lectures => 'Lectures';
 
   @override
   String get references => 'References';
 
   @override
-  String get externalLink => 'External Link';
+  String lectureNumber(int number) {
+    return 'Lecture $number';
+  }
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get downloadStarted => 'Download started';
 
   @override
-  String get yourAssignments => 'Your Assignments';
+  String get fullCourseFile => 'Full course file';
 
   @override
-  String get trackAssignments => 'Track your assignments and deadlines';
+  String get fullCourseFileDescription =>
+      'Includes all course lectures in a single file';
 
   @override
-  String get searchTask => 'Search for a task...';
+  String get downloadFile => 'Download file';
 
   @override
-  String get all => 'All';
+  String get resultTitle => 'Result';
 
   @override
-  String get upcoming => 'Upcoming';
+  String get resultSubtitle => 'First semester · Information Technology';
 
   @override
-  String get completed => 'Completed';
+  String get verifyIdentity => 'Verify your identity';
 
   @override
-  String get tasksList => 'Tasks List';
+  String get verifySubtitle =>
+      'Enter your university email and university number to view your midterm and practical grades';
 
   @override
-  String get celebrateAchievements => 'Celebrate your achievements!';
+  String get universityEmail => 'University email';
 
   @override
-  String get finishTasksMotivation =>
-      'Finish your tasks today to raise your\nGPA and reach honors.';
+  String get universityNumber => 'University number';
 
   @override
-  String get examsTitle => 'Exams';
+  String get universityNumberHint => 'Example: 2024001';
 
   @override
-  String get yourExams => 'Your Exams';
+  String get resultEmailHint => 'name@university.edu';
 
   @override
-  String get trackExams => 'Track your exams and grades accurately';
+  String get showResult => 'Show result';
 
   @override
-  String get previous => 'Previous';
+  String get resultPrivacy =>
+      'The result is only visible to the account owner, and your data must match the university records.';
 
   @override
-  String get upcomingExamsTitle => 'Upcoming Exams';
+  String get myResult => 'My result';
 
   @override
-  String get watchDeadlines => 'Watch deadlines';
+  String get myResultSubtitle => 'First semester · Midterm and practical';
 
   @override
-  String get details => 'Details';
+  String get hide => 'Hide';
 
   @override
-  String get academicAdvice => 'Academic Advice';
+  String get midterm => 'Midterm';
 
   @override
-  String get reviewAdvice =>
-      'Early review helps you remember 70% more information. Start reviewing Database Quiz today!';
+  String get practical => 'Practical';
 
   @override
-  String get browseStudyResources => 'Browse study resources';
+  String get invalidStudentData =>
+      'Please check your university email and number';
+
+  @override
+  String get universityNumberRequired => 'Please enter your university number';
 
   @override
   String get gradesAndGpa => 'Grades & GPA';
@@ -212,32 +287,242 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gpa => 'Cumulative GPA';
 
   @override
-  String get excellentPerformance => 'Excellent performance, keep it up!';
+  String get academicRecord => 'Semester academic record';
 
   @override
-  String get firstSemester => 'First Semester';
+  String hoursCount(int hours) {
+    return '$hours hours';
+  }
 
   @override
-  String get secondSemester => 'Second Semester';
+  String get printAcademicRecord => 'Print academic record';
 
   @override
-  String get summerSemester => 'Summer Semester';
+  String get printStarted => 'Academic record sent to print';
 
   @override
-  String get academicRecord => 'Academic Record';
+  String get noGrades => 'No grades';
 
   @override
-  String get printAcademicRecord => 'Print Academic Record';
+  String get profileTitle => 'Profile';
 
   @override
-  String get announcementsTitle => 'Announcements';
+  String majorLevel(int level) {
+    return 'Information Technology · Level $level';
+  }
 
   @override
-  String get academic => 'Academic';
+  String get alerts => 'Alert';
 
   @override
-  String get urgent => 'Urgent';
+  String get hours => 'Hours';
 
   @override
-  String get general => 'General';
+  String get gpaShort => 'GPA';
+
+  @override
+  String get personalInfo => 'Personal information';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get darkMode => 'Dark mode';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get logoutQuestion => 'Do you want to log out of your account?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get loginSubtitle => 'Sign in to continue';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailHint => 'student@university.edu';
+
+  @override
+  String get emailRequired => 'Please enter your email';
+
+  @override
+  String get emailInvalid => 'Invalid email format';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordRequired => 'Please enter your password';
+
+  @override
+  String get passwordMin => 'Password must be at least 6 characters';
+
+  @override
+  String get signIn => 'Sign In';
+
+  @override
+  String get loginSuccess => 'Signed in successfully!';
+
+  @override
+  String get createAccount => 'Create new account';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get orSignInWith => 'Or sign in with';
+
+  @override
+  String get registerTitle => 'Create new account';
+
+  @override
+  String get registerSubtitle =>
+      'Your ideal academic companion to organize\nyour studies and achieve your goals';
+
+  @override
+  String get basicInfo => 'Basic information';
+
+  @override
+  String get fullNameLabel => 'Full name';
+
+  @override
+  String get fullNameHint => 'Enter your full name';
+
+  @override
+  String get fullNameRequired => 'Please enter your full name';
+
+  @override
+  String get studentIdLabel => 'University number';
+
+  @override
+  String get studentIdHint => '4410...';
+
+  @override
+  String get requiredField => 'Required';
+
+  @override
+  String get majorLabel => 'Major';
+
+  @override
+  String get majorHint => 'Engineering...';
+
+  @override
+  String get securitySection => 'Account security';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get confirmPasswordRequired => 'Please confirm your password';
+
+  @override
+  String get passwordsMismatch => 'Passwords do not match';
+
+  @override
+  String get createAccountButton => 'Create account';
+
+  @override
+  String get registerSuccess => 'Account created successfully!';
+
+  @override
+  String get orRegisterWith => 'Or register with';
+
+  @override
+  String get microsoft => 'Microsoft';
+
+  @override
+  String get google => 'Google';
+
+  @override
+  String get haveAccount => 'Already have an account?';
+
+  @override
+  String get signInLink => 'Sign in';
+
+  @override
+  String get forgotTitle => 'Forgot password?';
+
+  @override
+  String get forgotSubtitle =>
+      'Enter your university email and we will send you\na verification code to reset your password';
+
+  @override
+  String get sendCode => 'Send verification code';
+
+  @override
+  String get codeSent => 'A verification code was sent to your email';
+
+  @override
+  String get verificationCode => 'Verification code';
+
+  @override
+  String get otpSubtitle => 'Enter the 4-digit code sent to';
+
+  @override
+  String get enterFullCode => 'Please enter the full verification code';
+
+  @override
+  String get invalidCode => 'Invalid verification code';
+
+  @override
+  String get verifyCode => 'Verify code';
+
+  @override
+  String get resendQuestion => 'Didn\'t receive the code?';
+
+  @override
+  String get resend => 'Resend';
+
+  @override
+  String get resendSent => 'Code resent';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get newPasswordTitle => 'New password';
+
+  @override
+  String get newPasswordSubtitle =>
+      'Choose a strong password to protect your account\nand never share it with anyone';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get savePassword => 'Save password';
+
+  @override
+  String get passwordChanged => 'Password changed successfully!';
+
+  @override
+  String get rememberPassword => 'Remember your password?';
+
+  @override
+  String otpTimer(int seconds) {
+    return '${seconds}s';
+  }
 }

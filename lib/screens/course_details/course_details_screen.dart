@@ -1,165 +1,433 @@
-// lib/screens/course_details/course_details_screen.dart
 import 'package:flutter/material.dart';
+
 import '../../core/app_theme.dart';
+import '../../data/app_data.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../models/course_model.dart';
+import '../../models/lecture_model.dart';
+import '../../widgets/app_bell_button.dart';
+import '../../widgets/app_progress.dart';
+import '../../widgets/book_glyph.dart';
+import '../../widgets/custom_button.dart';
+import '../../widgets/page_header.dart';
+import '../../widgets/responsive.dart';
 
 class CourseDetailsScreen extends StatefulWidget {
-  final String courseName;
-  const CourseDetailsScreen({Key? key, required this.courseName}) : super(key: key);
+  const CourseDetailsScreen({super.key, required this.course});
+
+  final CourseModel course;
 
   @override
   State<CourseDetailsScreen> createState() => _CourseDetailsScreenState();
 }
 
 class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
-  int _selectedTab = 2; // 0: المحاضرات, 1: المهام, 2: المراجع
+  int _selectedTab = 0;
+
+  void _showDownloaded() {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.downloadStarted)),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = Theme.of(context).scaffoldBackgroundColor;
-    final cardColor = Theme.of(context).cardColor;
-    final textColor = Theme.of(context).textTheme.bodyLarge!.color!;
-    final secondaryTextColor = Theme.of(context).textTheme.bodyMedium!.color!;
-    final borderColor = Theme.of(context).dividerColor;
-
     final loc = AppLocalizations.of(context)!;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final languageCode = loc.localeName;
+    final course = widget.course;
+    final percent = (course.progress * 100).round();
+    final lectures = AppData.lecturesForCourse(course.code);
 
     return Scaffold(
-      backgroundColor: bgColor,
-      appBar: AppBar(
-        backgroundColor: bgColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(isRtl ? Icons.arrow_back_ios : Icons.arrow_forward_ios, color: textColor, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(loc.courseDetailsTitle, style: TextStyle(color: textColor, fontWeight: FontWeight.w700, fontSize: 18)),
-        centerTitle: true,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            _buildCourseHeader(cardColor, textColor, secondaryTextColor, borderColor, isDark, loc),
-            const SizedBox(height: 24),
-            _buildTabBar(cardColor, textColor, borderColor, loc),
-            const SizedBox(height: 24),
-            // هنا نعرض محتوى "المراجع" كونه التبويب المحدد افتراضياً في صورتك
-            _buildReferenceItem('React Official Docs', loc.externalLink, Icons.link, cardColor, textColor, secondaryTextColor, borderColor, isRtl),
-            const SizedBox(height: 12),
-            _buildReferenceItem('Chapter 1 Slides', 'PDF', Icons.picture_as_pdf, cardColor, textColor, secondaryTextColor, borderColor, isRtl),
-            const SizedBox(height: 12),
-            _buildReferenceItem('Project Template', 'ZIP', Icons.folder_zip_outlined, cardColor, textColor, secondaryTextColor, borderColor, isRtl),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCourseHeader(Color cardColor, Color textColor, Color secColor, Color borderColor, bool isDark, AppLocalizations loc) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(20), border: Border.all(color: borderColor), boxShadow: isDark ? [] : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4))]),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: isDark ? borderColor : Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
-                child: Text('IT 301', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: textColor)),
-              ),
-              const Icon(Icons.language, color: Colors.blue, size: 24),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Text(widget.courseName, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: textColor)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Icon(Icons.person_outline, size: 14, color: secColor),
-              const SizedBox(width: 4),
-              Text(loc.announcementSender.replaceAll('من: ', ''), style: TextStyle(fontSize: 13, color: secColor, fontWeight: FontWeight.w500)),
-              const SizedBox(width: 12),
-              Text('•', style: TextStyle(color: secColor)),
-              const SizedBox(width: 12),
-              Text('3 ${loc.creditHours}', style: TextStyle(fontSize: 13, color: secColor, fontWeight: FontWeight.w500)),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(loc.completionRate, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: secColor)),
-              const Text('75%', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.warmOrange)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: 0.75,
-              minHeight: 6,
-              backgroundColor: isDark ? borderColor : Colors.grey.shade200,
-              valueColor: AlwaysStoppedAnimation<Color>(isDark ? Colors.white : AppTheme.charcoalGray),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabBar(Color cardColor, Color textColor, Color borderColor, AppLocalizations loc) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: borderColor)),
-      child: Row(
-        children: [
-          Expanded(child: _buildTabButton(loc.lecture, 0, textColor)),
-          Expanded(child: _buildTabButton(loc.tasksTitle, 1, textColor)),
-          Expanded(child: _buildTabButton(loc.references, 2, textColor)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabButton(String title, int index, Color textColor) {
-    bool isSelected = _selectedTab == index;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedTab = index),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(color: isSelected ? AppTheme.warmOrange : Colors.transparent, borderRadius: BorderRadius.circular(12)),
-        child: Center(
-          child: Text(title, style: TextStyle(fontSize: 14, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500, color: isSelected ? Colors.white : textColor)),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildReferenceItem(String title, String subtitle, IconData icon, Color cardColor, Color textColor, Color secColor, Color borderColor, bool isRtl) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: borderColor)),
-      child: Row(
-        children: [
-          Icon(icon, color: AppTheme.warmOrange, size: 24),
-          const SizedBox(width: 16),
-          Expanded(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 32),
+          child: ResponsiveCenter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: textColor)),
-                const SizedBox(height: 4),
-                Text(subtitle, style: TextStyle(fontSize: 12, color: secColor)),
+              children: <Widget>[
+                const SizedBox(height: 14),
+                PageHeader(showBack: true, title: loc.courseDetailsTitle),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Theme.of(context).dividerColor),
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          IconTile(
+                            iconWidget: BookGlyph(
+                              color: course.color,
+                              size: 34,
+                            ),
+                            color: course.color,
+                            size: 58,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  course.name(languageCode),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w700,
+                                    color: Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge!.color,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Row(
+                                  children: <Widget>[
+                                    Icon(
+                                      Icons.person_outline_rounded,
+                                      size: 14,
+                                      color: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium!.color,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        course.doctorName(languageCode),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          color: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium!.color,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          AppPill(label: course.code),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              '${course.creditHours} ${loc.creditHours}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium!.color,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${loc.completionRate} $percent%',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: Theme.of(
+                                context,
+                              ).textTheme.bodyLarge!.color,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      AppProgressBar(
+                        value: course.progress,
+                        color: course.color,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Theme.of(context).dividerColor),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _TabButton(
+                          label: loc.lectures,
+                          selected: _selectedTab == 0,
+                          onTap: () => setState(() => _selectedTab = 0),
+                        ),
+                      ),
+                      Expanded(
+                        child: _TabButton(
+                          label: loc.references,
+                          selected: _selectedTab == 1,
+                          onTap: () => setState(() => _selectedTab = 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: _selectedTab == 0
+                      ? _LecturesTab(
+                          key: const ValueKey<String>('lectures'),
+                          lectures: lectures,
+                          languageCode: languageCode,
+                          onDownload: _showDownloaded,
+                        )
+                      : _ReferencesTab(
+                          key: const ValueKey<String>('references'),
+                          course: course,
+                          onDownload: _showDownloaded,
+                        ),
+                ),
               ],
             ),
           ),
-          Icon(Icons.download_outlined, color: secColor, size: 20),
+        ),
+      ),
+    );
+  }
+}
+
+class _TabButton extends StatelessWidget {
+  const _TabButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Material(
+      color: selected ? theme.colorScheme.primary : Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: 46,
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: selected ? Colors.white : theme.textTheme.bodyLarge!.color,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LecturesTab extends StatelessWidget {
+  const _LecturesTab({
+    super.key,
+    required this.lectures,
+    required this.languageCode,
+    required this.onDownload,
+  });
+
+  final List<LectureModel> lectures;
+  final String languageCode;
+  final VoidCallback onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
+
+    if (lectures.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 36),
+        child: Center(
+          child: Text(
+            loc.noLectures,
+            style: TextStyle(color: theme.textTheme.bodyMedium!.color),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: <Widget>[
+        for (final lecture in lectures) ...<Widget>[
+          Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: theme.cardColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: theme.dividerColor),
+            ),
+            child: Row(
+              children: <Widget>[
+                IconTile(
+                  icon: Icons.description_outlined,
+                  color: AppTheme.red,
+                  size: 50,
+                  radius: 14,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        loc.lectureNumber(lecture.number),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: theme.textTheme.bodyLarge!.color,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        lecture.title(languageCode),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: theme.textTheme.bodyMedium!.color,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'PDF · ${lecture.size}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: theme.textTheme.bodyMedium!.color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Material(
+                  color: AppTheme.warmOrange.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    onTap: onDownload,
+                    borderRadius: BorderRadius.circular(12),
+                    child: const SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        Icons.download_rounded,
+                        color: AppTheme.warmOrange,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+}
+
+class _ReferencesTab extends StatelessWidget {
+  const _ReferencesTab({
+    super.key,
+    required this.course,
+    required this.onDownload,
+  });
+
+  final CourseModel course;
+  final VoidCallback onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(22, 28, 22, 22),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Column(
+        children: <Widget>[
+          IconTile(
+            icon: Icons.insert_drive_file_outlined,
+            color: AppTheme.red,
+            size: 92,
+            radius: 26,
+            iconSize: 42,
+          ),
+          const SizedBox(height: 20),
+          Text(
+            loc.fullCourseFile,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              color: theme.textTheme.bodyLarge!.color,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            loc.fullCourseFileDescription,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.7,
+              color: theme.textTheme.bodyMedium!.color,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            '${course.fullFileName} · ${course.fullFileSize}',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 11.5,
+              color: theme.textTheme.bodyMedium!.color,
+            ),
+          ),
+          const SizedBox(height: 22),
+          CustomButton(
+            label: loc.downloadFile,
+            icon: Icons.download_rounded,
+            onPressed: onDownload,
+          ),
         ],
       ),
     );

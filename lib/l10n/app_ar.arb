@@ -1,80 +1,246 @@
 {
   "@@locale": "ar",
-  "appName": "يوني ميت",
+  "appName": "UniMate",
+  "tagline": "رفيقك في الحياة الجامعية",
   "home": "الرئيسية",
   "schedule": "الجدول",
   "courses": "المقررات",
+  "results": "النتيجة",
   "profile": "حسابي",
-  "goodMorning": "صباح الخير، أنيس",
-  "readyForNewDay": "جاهز ليوم دراسي جديد؟",
+  "announcements": "الإعلانات",
+  "comingSoon": "هذه الميزة غير متاحة بعد",
+  "noResults": "لا توجد نتائج",
   "today": "اليوم",
-  "august20": "أغسطس 20",
-  "upcomingLecture": "المحاضرة القادمة",
-  "startsIn": "تبدأ بعد 25 دقيقة",
-  "coursesCount": "مواد",
-  "tasksCount": "مهام",
-  "examsCount": "اختبارات",
-  "academicProgress": "تقدمك الدراسي",
-  "performanceExcellent": "أداؤك هذا الفصل ممتاز",
-  "upcomingTasks": "المهام القادمة",
-  "viewAllTasks": "عرض جميع المهام",
-  "latestAnnouncement": "آخر إعلان",
-  "announcementPostponed": "تأجيل محاضرة قواعد البيانات",
-  "announcementSender": "من: د. محمد سليمان",
-  "viewMore": "عرض المزيد",
+  "yesterday": "أمس",
+  "goodMorning": "صباح الخير",
+  "goodAfternoon": "مساء الخير",
+  "goodEvening": "مساء الخير",
+  "gpaCumulative": "المعدل التراكمي",
+  "progressLabel": "إنجاز",
+  "excellentPerformance": "أداؤك ممتاز، استمر!",
+  "creditHoursValue": "{hours} ساعة معتمدة",
+  "@creditHoursValue": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "levelValue": "المستوى {level}",
+  "@levelValue": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "grades": "الدرجات",
+  "coursesProgress": "تقدمك في المواد",
+  "firstSemester": "الفصل الأول",
+  "secondSemester": "الفصل الثاني",
+  "summerSemester": "الفصل الصيفي",
+  "coursesCount": "{count} مقررات",
+  "@coursesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newAnnouncementsCount": "{count} إعلانات جديدة",
+  "@newAnnouncementsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noLectures": "لا توجد محاضرات",
+  "announcementsTitle": "الإعلانات",
+  "all": "الكل",
+  "postponeLecture": "تأجيل محاضرة",
+  "upcomingExam": "اختبار قادم",
+  "holiday": "إجازة",
+  "fees": "رسوم",
+  "newBadge": "جديد",
+  "noAnnouncementsInCategory": "لا توجد إعلانات في هذا التصنيف",
   "scheduleTitle": "الجدول الدراسي",
-  "scheduleSubtitle": "جدولك الأسبوعي لهذا الفصل",
-  "sat": "السبت",
-  "sun": "الأحد",
-  "mon": "الاثنين",
-  "tue": "الثلاثاء",
-  "wed": "الأربعاء",
-  "thu": "الخميس",
-  "todayLectures": "محاضرات اليوم",
-  "noMoreLectures": "لا توجد محاضرات إضافية لليوم",
+  "scheduleSubtitle": "الفصل الأول · تقنية المعلومات",
+  "tapDay": "اضغط على اليوم",
+  "lecturesOnDate": "محاضرات {date}",
+  "@lecturesOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lecturesCount": "{count} محاضرات",
+  "@lecturesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lecture": "محاضرة",
   "lab": "معمل",
+  "lectureRoom": "قاعة",
+  "labRoom": "معمل",
+  "sat": "سبت",
+  "sun": "أحد",
+  "mon": "اثنين",
+  "tue": "ثلاثاء",
+  "wed": "أربعاء",
+  "thu": "خميس",
+  "fri": "جمعة",
   "coursesTitle": "المواد الدراسية",
-  "coursesSubtitle": "جميع موادك الدراسية",
-  "searchCourse": "البحث عن مادة...",
-  "coursesList": "قائمة المواد",
-  "registeredCourses": "مواد مسجلة",
+  "coursesSubtitle": "الفصل الأول · تخصص تقنية المعلومات",
+  "searchCourse": "ابحث عن مادة أو دكتور",
+  "courseMeta": "{hours} ساعات معتمدة · {lectures} محاضرات",
+  "@courseMeta": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "lectures": {
+        "type": "int"
+      }
+    }
+  },
   "viewDetails": "عرض التفاصيل",
   "courseDetailsTitle": "تفاصيل المادة",
   "creditHours": "ساعات معتمدة",
   "completionRate": "نسبة الإنجاز",
+  "lectures": "المحاضرات",
   "references": "المراجع",
-  "externalLink": "رابط خارجي",
-  "tasksTitle": "المهام",
-  "yourAssignments": "واجباتك الدراسية",
-  "trackAssignments": "تابع واجباتك ومواعيد التسليم",
-  "searchTask": "ابحث عن مهمة...",
-  "all": "الكل",
-  "upcoming": "القادمة",
-  "completed": "مكتملة",
-  "tasksList": "قائمة الواجبات",
-  "celebrateAchievements": "احتفل بإنجازاتك!",
-  "finishTasksMotivation": "أنه مهامك اليوم لترفع معدلك\nالتراكمي وتصل لمرتبة الشرف.",
-  "examsTitle": "الاختبارات",
-  "yourExams": "اختباراتك",
-  "trackExams": "تابع اختباراتك ونتائجك الأكاديمية بدقة",
-  "previous": "السابقة",
-  "upcomingExamsTitle": "الاختبارات القادمة",
-  "watchDeadlines": "انتبه للمواعيد",
-  "details": "التفاصيل",
-  "academicAdvice": "نصيحة أكاديمية",
-  "reviewAdvice": "المراجعة المبكرة تساعدك على تذكر المعلومات بنسبة 70% أكثر. ابدأ مراجعة Database Quiz اليوم!",
-  "browseStudyResources": "تصفح مصادر المذاكرة",
+  "lectureNumber": "المحاضرة {number}",
+  "@lectureNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadStarted": "تم بدء التحميل",
+  "fullCourseFile": "ملف المقرر الكامل",
+  "fullCourseFileDescription": "يشمل جميع محاضرات المادة في ملف واحد",
+  "downloadFile": "تحميل الملف",
+  "resultTitle": "النتيجة",
+  "resultSubtitle": "الفصل الأول · تقنية المعلومات",
+  "verifyIdentity": "تحقق من هويتك",
+  "verifySubtitle": "أدخل بريدك الجامعي ورقمك الجامعي لعرض درجاتك النصفي والعملي",
+  "universityEmail": "البريد الجامعي",
+  "universityNumber": "الرقم الجامعي",
+  "universityNumberHint": "مثال: 2024001",
+  "resultEmailHint": "name@university.edu",
+  "showResult": "عرض النتيجة",
+  "resultPrivacy": "تظهر النتيجة لصاحب الحساب فقط، ويجب أن تطابق بياناتك سجلات الجامعة.",
+  "myResult": "نتيجتي",
+  "myResultSubtitle": "الفصل الأول · النصفي والعملي",
+  "hide": "إخفاء",
+  "midterm": "النصفي",
+  "practical": "العملي",
+  "invalidStudentData": "يرجى التحقق من البريد الجامعي والرقم الجامعي",
+  "universityNumberRequired": "يرجى إدخال الرقم الجامعي",
   "gradesAndGpa": "الدرجات والمعدل",
   "gpa": "المعدل التراكمي (GPA)",
-  "excellentPerformance": "أداؤك ممتاز، استمر!",
-  "firstSemester": "الفصل الأول",
-  "secondSemester": "الفصل الثاني",
-  "summerSemester": "الفصل الصيفي",
   "academicRecord": "السجل الأكاديمي للفصل",
+  "hoursCount": "{hours} ساعات",
+  "@hoursCount": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "printAcademicRecord": "طباعة السجل الأكاديمي",
-  "announcementsTitle": "الإعلانات",
-  "academic": "أكاديمي",
-  "urgent": "عاجل",
-  "general": "عام"
+  "printStarted": "تم إرسال السجل للطباعة",
+  "noGrades": "لا توجد درجات",
+  "profileTitle": "الملف الشخصي",
+  "majorLevel": "تقنية المعلومات · المستوى {level}",
+  "@majorLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "alerts": "تنبيه",
+  "hours": "ساعة",
+  "gpaShort": "المعدل",
+  "personalInfo": "المعلومات الشخصية",
+  "notifications": "الإشعارات",
+  "language": "اللغة",
+  "darkMode": "الوضع الداكن",
+  "privacy": "الخصوصية",
+  "settings": "الإعدادات",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "logout": "تسجيل الخروج",
+  "logoutQuestion": "هل تريد تسجيل الخروج من حسابك؟",
+  "cancel": "إلغاء",
+  "welcomeBack": "مرحبًا بعودتك",
+  "loginSubtitle": "سجّل دخولك للمتابعة",
+  "emailLabel": "البريد الإلكتروني",
+  "emailHint": "student@university.edu",
+  "emailRequired": "يرجى إدخال البريد الإلكتروني",
+  "emailInvalid": "صيغة البريد الإلكتروني غير صحيحة",
+  "passwordLabel": "كلمة المرور",
+  "passwordRequired": "يرجى إدخال كلمة المرور",
+  "passwordMin": "يجب أن لا تقل كلمة المرور عن 6 أرقام أو أحرف",
+  "signIn": "تسجيل الدخول",
+  "loginSuccess": "تم تسجيل الدخول بنجاح!",
+  "createAccount": "إنشاء حساب جديد",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "orSignInWith": "أو سجّل مع",
+  "registerTitle": "إنشاء حساب جديد",
+  "registerSubtitle": "رفيقك الأكاديمي المثالي لتنظيم دراستك\nوتحقيق أهدافك بذكاء",
+  "basicInfo": "البيانات الأساسية",
+  "fullNameLabel": "الاسم الكامل",
+  "fullNameHint": "أدخل اسمك الثلاثي",
+  "fullNameRequired": "يرجى إدخال اسمك الكامل",
+  "studentIdLabel": "الرقم الجامعي",
+  "studentIdHint": "4410...",
+  "requiredField": "مطلوب",
+  "majorLabel": "التخصص",
+  "majorHint": "هندسة...",
+  "securitySection": "أمان الحساب",
+  "confirmPasswordLabel": "تأكيد كلمة المرور",
+  "confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
+  "passwordsMismatch": "كلمات المرور غير متطابقة",
+  "createAccountButton": "إنشاء الحساب",
+  "registerSuccess": "تم إنشاء الحساب بنجاح!",
+  "orRegisterWith": "أو التسجيل بواسطة",
+  "microsoft": "مايكروسوفت",
+  "google": "جوجل",
+  "haveAccount": "لديك حساب بالفعل؟",
+  "signInLink": "تسجيل الدخول",
+  "forgotTitle": "نسيت كلمة المرور؟",
+  "forgotSubtitle": "أدخل بريدك الجامعي وسنرسل لك رمز تحقق\nلإعادة تعيين كلمة المرور",
+  "sendCode": "إرسال رمز التحقق",
+  "codeSent": "تم إرسال رمز التحقق إلى بريدك الإلكتروني",
+  "verificationCode": "رمز التحقق",
+  "otpSubtitle": "أدخل الرمز المكوّن من 4 أرقام المُرسل إلى",
+  "enterFullCode": "يرجى إدخال رمز التحقق كاملاً",
+  "invalidCode": "رمز التحقق غير صحيح",
+  "verifyCode": "تحقق من الرمز",
+  "resendQuestion": "لم تستلم الرمز؟",
+  "resend": "إعادة الإرسال",
+  "resendSent": "تم إعادة إرسال الرمز",
+  "changeEmail": "تغيير البريد الإلكتروني",
+  "newPasswordTitle": "كلمة مرور جديدة",
+  "newPasswordSubtitle": "اختر كلمة مرور قوية لحماية حسابك\nولا تشاركها مع أي شخص",
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "savePassword": "حفظ كلمة المرور",
+  "passwordChanged": "تم تغيير كلمة المرور بنجاح!",
+  "rememberPassword": "تذكرت كلمة المرور؟",
+  "otpTimer": "{seconds} ث",
+  "@otpTimer": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

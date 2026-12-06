@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../../core/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/app_logo.dart';
-import '../layout/main_layout.dart'; // استيراد الشاشة الرئيسية
-import '../register/register_screen.dart';
+import '../../widgets/custom_button.dart';
+import '../../widgets/custom_text_field.dart';
+import '../../widgets/responsive.dart';
+import '../../widgets/social_button.dart';
 import '../forgot_password/forgot_password_screen.dart';
+import '../layout/main_layout.dart';
+import '../register/register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -25,396 +31,326 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
-    if (_formKey.currentState!.validate()) {
-      // مسح أي رسائل سابقة
-      ScaffoldMessenger.of(context).clearSnackBars();
-      
-      // رسالة ترحيبية صغيرة
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'تم تسجيل الدخول بنجاح!',
-            style: TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.bold),
-          ),
-          backgroundColor: AppTheme.warmOrange,
-          duration: Duration(seconds: 1),
-        ),
-      );
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
-      // الانتقال الفعلي إلى الشاشة الحاضنة (الرئيسية)
-      Future.delayed(const Duration(seconds: 1), () {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const MainLayout()),
-        );
-      });
+  void _handleLogin() {
+    if (!_formKey.currentState!.validate()) {
+      return;
     }
+    FocusScope.of(context).unfocus();
+    final loc = AppLocalizations.of(context)!;
+    _showMessage(loc.loginSuccess);
+    Future<void>.delayed(const Duration(milliseconds: 700), () {
+      if (!mounted) {
+        return;
+      }
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute<void>(builder: (context) => const MainLayout()),
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl, // لضمان اتجاه التطبيق باللغة العربية
-      child: Scaffold(
-        backgroundColor: AppTheme.lightBackground,
-        body: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                // 1. الـ Header
-                SizedBox(
-                  width: double.infinity,
-                  height: 280,
-                  child: Stack(
-                    children: [
-                      Container(
-                        decoration: const BoxDecoration(
-                          color: AppTheme.charcoalGray,
-                          borderRadius: BorderRadius.only(
-                            bottomLeft: Radius.circular(40),
-                            bottomRight: Radius.circular(40),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: -60,
-                        left: -40,
-                        child: CircleAvatar(
-                          radius: 100,
-                          backgroundColor: Colors.white.withOpacity(0.05),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.center,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const SizedBox(height: 30),
-                            const AppLogo(size: 80),
-                            const SizedBox(height: 12),
-                            const Text(
-                              'UniMate',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 32,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final headerHeight = (screenHeight * 0.34).clamp(210.0, 310.0);
 
-                // 2. محتوى نموذج تسجيل الدخول
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Text(
-                            'مرحبًا بعودتك',
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 28),
+        child: Column(
+          children: <Widget>[
+            _AuthHero(height: headerHeight),
+            const SizedBox(height: 24),
+            ResponsiveCenter(
+              maxWidth: 520,
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      loc.welcomeBack,
+                      style: TextStyle(
+                        fontSize: 27,
+                        fontWeight: FontWeight.w700,
+                        color: theme.textTheme.bodyLarge!.color,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      loc.loginSubtitle,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: theme.textTheme.bodyMedium!.color,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    CustomTextField(
+                      label: loc.emailLabel,
+                      hintText: loc.emailHint,
+                      icon: Icons.mail_outline_rounded,
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return loc.emailRequired;
+                        }
+                        if (!RegExp(
+                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                        ).hasMatch(value)) {
+                          return loc.emailInvalid;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    CustomTextField(
+                      label: loc.passwordLabel,
+                      hintText: '••••••••',
+                      controller: _passwordController,
+                      obscureText: _obscurePassword,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _handleLogin(),
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() => _obscurePassword = !_obscurePassword);
+                        },
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          color: theme.textTheme.bodyMedium!.color,
+                          size: 20,
+                        ),
+                      ),
+                      icon: Icons.lock_outline_rounded,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return loc.passwordRequired;
+                        }
+                        if (value.length < 6) {
+                          return loc.passwordMin;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: <Widget>[
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (context) => const RegisterScreen(),
+                              ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            loc.createAccount,
                             style: TextStyle(
-                              fontSize: 28,
+                              color: theme.textTheme.bodyLarge!.color,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.charcoalGray,
+                              fontSize: 12.5,
                             ),
                           ),
-                          SizedBox(width: 8),
-                          Text('', style: TextStyle(fontSize: 26)),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'سجّل دخولك للمتابعة',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.grey,
                         ),
-                      ),
-                      const SizedBox(height: 32),
-
-                      // حقل البريد الإلكتروني
-                      const Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          'البريد الإلكتروني',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.charcoalGray,
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (context) =>
+                                    const ForgotPasswordScreen(),
+                              ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        // === التعديل هنا لجعله في اليمين ===
-                        textAlign: TextAlign.right, 
-                        textDirection: TextDirection.rtl, 
-                        style: const TextStyle(
-                          color: AppTheme.charcoalGray,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        // === التعديل هنا للتحقق الصارم من الإيميل ===
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'يرجى إدخال البريد الإلكتروني';
-                          }
-                          // كود التحقق من صيغة الإيميل (وجود @ ونقطة)
-                          if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                            return 'صيغة البريد الإلكتروني غير صحيحة';
-                          }
-                          return null;
-                        },
-                        decoration: InputDecoration(
-                          hintText: 'student@university.edu',
-                          hintStyle: TextStyle(
-                            color: Colors.grey.shade400,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          prefixIcon: const Icon(Icons.mail_outline, color: Colors.grey),
-                          filled: true,
-                          fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: const BorderSide(color: AppTheme.warmOrange, width: 1.5),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-
-                      // حقل كلمة المرور
-                      const Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          'كلمة المرور',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.charcoalGray,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-TextFormField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        // === التعديل هنا لجعله في اليمين ===
-                        textAlign: TextAlign.right,
-                        textDirection: TextDirection.rtl,
-                        style: const TextStyle(
-                          color: AppTheme.charcoalGray,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        // === التعديل هنا للتحقق من أن الطول 6 أرقام/أحرف فأكثر ===
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'يرجى إدخال كلمة المرور';
-                          }
-                          if (value.length < 6) {
-                            return 'يجب أن لا تقل كلمة المرور عن 6 أرقام أو أحرف';
-                          }
-                          return null;
-                        },
-                        decoration: InputDecoration(
-                          hintText: '••••••••',
-                          hintStyle: TextStyle(
-                            color: Colors.grey.shade400,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          prefixIcon: const Icon(Icons.lock_outline, color: Colors.grey),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                              color: Colors.grey,
-                              size: 20,
+                          child: Text(
+                            loc.forgotPassword,
+                            style: TextStyle(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
-                          ),
-                          filled: true,
-                          fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: const BorderSide(color: AppTheme.warmOrange, width: 1.5),
                           ),
                         ),
-                      ),
-                      
-                      const SizedBox(height: 12),
-
-                      // صف يحتوي على الزرين معاً
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => const RegisterScreen()),
-                              );
-                              // كود الانتقال لشاشة إنشاء الحساب
-                            },
-                            child: const Text(
-                              'إنشاء حساب جديد',
-                              style: TextStyle(
-                                color: AppTheme.charcoalGray,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    CustomButton(label: loc.signIn, onPressed: _handleLogin),
+                    const SizedBox(height: 28),
+                    _DividerLabel(label: loc.orSignInWith),
+                    const SizedBox(height: 20),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final showLabels = constraints.maxWidth >= 330;
+                        return Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: SocialButton(
+                                label: 'Apple',
+                                icon: Icons.apple_rounded,
+                                iconColor: theme.textTheme.bodyLarge!.color!,
+                                showLabel: showLabels,
+                                onPressed: () => _showMessage(loc.comingSoon),
                               ),
                             ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => const ForgotPasswordScreen()),
-                              );
-                              // كود الانتقال لشاشة استعادة كلمة المرور
-                            },
-                            child: const Text(
-                              'نسيت كلمة المرور؟',
-                              style: TextStyle(
-                                color: AppTheme.warmOrange,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: SocialButton(
+                                label: 'Facebook',
+                                icon: Icons.facebook_rounded,
+                                iconColor: const Color(0xFF1877F2),
+                                showLabel: showLabels,
+                                onPressed: () => _showMessage(loc.comingSoon),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-
-                      // زر تسجيل الدخول
-                      Container(
-                        width: double.infinity,
-                        height: 55,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.warmOrange.withOpacity(0.3),
-                              blurRadius: 15,
-                              offset: const Offset(0, 8),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: SocialButton(
+                                label: 'Google',
+                                icon: Icons.g_mobiledata_rounded,
+                                iconColor: const Color(0xFFEA4335),
+                                iconSize: 26,
+                                showLabel: showLabels,
+                                onPressed: () => _showMessage(loc.comingSoon),
+                              ),
                             ),
                           ],
-                        ),
-                        child: ElevatedButton(
-                          onPressed: _handleLogin,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.warmOrange,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: const Text(
-                            'تسجيل الدخول',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-
-                      // فاصل "أو سجل مع"
-                      Row(
-                        children: [
-                          Expanded(child: Divider(color: Colors.grey.shade200, thickness: 1.5)),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Text(
-                              'أو سجّل مع',
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          Expanded(child: Divider(color: Colors.grey.shade200, thickness: 1.5)),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-
-                      // أزرار التسجيل الاجتماعي
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildSocialButton('Apple', Icons.apple, Colors.black),
-                          _buildSocialButton('Facebook', Icons.facebook, const Color(0xFF1877F2)),
-                          _buildSocialButton('Google', Icons.g_mobiledata, const Color(0xFFEA4335), iconSize: 32),
-                        ],
-                      ),
-                    ],
-                  ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
+}
 
-  // دالة بناء أزرار التواصل الاجتماعي
-  Widget _buildSocialButton(String text, IconData icon, Color iconColor, {double iconSize = 22}) {
-    return Container(
-      width: 100,
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: iconColor, size: iconSize),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 14,
-              color: AppTheme.charcoalGray,
+class _AuthHero extends StatelessWidget {
+  const _AuthHero({required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Container(
+            decoration: const BoxDecoration(
+              color: AppTheme.darkPanel,
+              borderRadius: BorderRadiusDirectional.only(
+                bottomStart: Radius.circular(40),
+                bottomEnd: Radius.circular(40),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: -80,
+            end: -50,
+            child: Container(
+              width: 190,
+              height: 190,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.035),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            bottom: -70,
+            start: -40,
+            child: Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.04),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const AppLogo(size: 84),
+                  const SizedBox(height: 14),
+                  Text(
+                    AppLocalizations.of(context)!.appName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 30,
+                      height: 1.1,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DividerLabel extends StatelessWidget {
+  const _DividerLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Row(
+      children: <Widget>[
+        Expanded(child: Divider(color: theme.dividerColor, thickness: 1)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: theme.textTheme.bodyMedium!.color,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Expanded(child: Divider(color: theme.dividerColor, thickness: 1)),
+      ],
     );
   }
 }

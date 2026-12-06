@@ -26,4 +26,4 @@
 
 1. قم بعمل استنساخ (Clone) للمستودع:
    ```bash
-   git clone [https://github.com/YourUsername/Uni_Mate.git](https://github.com/YourUsername/Uni_Mate.git)
+   git clone <repository-url>
