@@ -42,6 +42,10 @@
    ```bash
    adb reverse tcp:8000 tcp:8000
    ```
+   أو استخدم السكربت الجاهز الذي يعيد ضبط المنفذ ثم يشغّل التطبيق:
+   ```powershell
+   .\scripts\run_device.ps1
+   ```
 3. شغّل التطبيق (العنوان الافتراضي `http://127.0.0.1:8000/api/v1`):
    ```bash
    flutter run
