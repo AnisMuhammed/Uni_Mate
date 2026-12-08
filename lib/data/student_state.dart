@@ -311,7 +311,7 @@ class StudentState extends ChangeNotifier {
     }
   }
 
-  Future<void> loadDashboard() async {
+  Future<void> loadDashboard({bool silent = false}) async {
     final repository = _repository;
     if (repository == null) {
       _dashboardStatus = LoadStatus.ready;
@@ -321,9 +321,11 @@ class StudentState extends ChangeNotifier {
       return;
     }
 
-    _dashboardStatus = LoadStatus.loading;
-    _dashboardError = null;
-    notifyListeners();
+    if (!silent) {
+      _dashboardStatus = LoadStatus.loading;
+      _dashboardError = null;
+      notifyListeners();
+    }
 
     try {
       final data = await repository.dashboard();
@@ -332,15 +334,31 @@ class StudentState extends ChangeNotifier {
         _student = data.student;
       }
       _dashboardStatus = LoadStatus.ready;
+      _dashboardError = null;
     } on ApiException catch (error) {
-      _dashboardError = error.firstError;
-      _dashboardStatus = LoadStatus.error;
       if (error.isUnauthorized) {
         handleUnauthorized();
+      } else if (!silent) {
+        _dashboardError = error.firstError;
+        _dashboardStatus = LoadStatus.error;
       }
     } finally {
       notifyListeners();
     }
+  }
+
+  /// Refreshes the badge sources quietly so newly published announcements show
+  /// the red dot without a visible reload. Used while the app is in foreground
+  /// (and again on resume) until Firebase push replaces it.
+  Future<void> refreshLive() async {
+    if (_repository == null || _student == null) {
+      return;
+    }
+
+    await Future.wait(<Future<void>>[
+      loadDashboard(silent: true),
+      loadAnnouncements(silent: true),
+    ]);
   }
 
   Future<void> loadCourses() async {
@@ -427,7 +445,7 @@ class StudentState extends ChangeNotifier {
     }
   }
 
-  Future<void> loadAnnouncements() async {
+  Future<void> loadAnnouncements({bool silent = false}) async {
     final repository = _repository;
     if (repository == null) {
       _announcementsStatus = LoadStatus.ready;
@@ -437,20 +455,24 @@ class StudentState extends ChangeNotifier {
       return;
     }
 
-    _announcementsStatus = LoadStatus.loading;
-    _announcementsError = null;
-    notifyListeners();
+    if (!silent) {
+      _announcementsStatus = LoadStatus.loading;
+      _announcementsError = null;
+      notifyListeners();
+    }
 
     try {
       final page = await repository.announcements();
       _announcements = page.items;
       _announcementsTotal = page.total;
       _announcementsStatus = LoadStatus.ready;
+      _announcementsError = null;
     } on ApiException catch (error) {
-      _announcementsError = error.firstError;
-      _announcementsStatus = LoadStatus.error;
       if (error.isUnauthorized) {
         handleUnauthorized();
+      } else if (!silent) {
+        _announcementsError = error.firstError;
+        _announcementsStatus = LoadStatus.error;
       }
     } finally {
       notifyListeners();

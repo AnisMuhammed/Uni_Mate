@@ -1,5 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/student_state.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../announcements/announcements_screen.dart';
 import '../courses/courses_screen.dart';
@@ -15,17 +19,67 @@ class MainLayout extends StatefulWidget {
   State<MainLayout> createState() => _MainLayoutState();
 }
 
-class _MainLayoutState extends State<MainLayout> {
+class _MainLayoutState extends State<MainLayout> with WidgetsBindingObserver {
+  /// How often the badge sources are re-checked while the app is open.
+  /// Firebase push will replace this timer later.
+  static const Duration _liveRefreshInterval = Duration(seconds: 60);
+
   int _currentIndex = 0;
+  Timer? _liveTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _startLiveRefresh();
+  }
+
+  @override
+  void dispose() {
+    _liveTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _startLiveRefresh();
+      _refreshLive();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _liveTimer?.cancel();
+      _liveTimer = null;
+    }
+  }
+
+  void _startLiveRefresh() {
+    _liveTimer?.cancel();
+    _liveTimer = Timer.periodic(_liveRefreshInterval, (_) => _refreshLive());
+  }
+
+  void _refreshLive() {
+    if (!mounted) {
+      return;
+    }
+    context.read<StudentState>().refreshLive();
+  }
 
   void _openTab(int index) {
     if (index == _currentIndex) {
+      if (index == 0) {
+        _refreshLive();
+      }
       return;
     }
     setState(() => _currentIndex = index);
+    if (index == 0) {
+      _refreshLive();
+    }
   }
 
   void _openAnnouncements() {
+    _refreshLive();
     Navigator.push(
       context,
       MaterialPageRoute<void>(

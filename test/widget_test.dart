@@ -11,10 +11,12 @@ import 'package:uni_mate/screens/announcements/announcements_screen.dart';
 import 'package:uni_mate/screens/course_details/course_details_screen.dart';
 import 'package:uni_mate/screens/courses/courses_screen.dart';
 import 'package:uni_mate/screens/grades/grades_screen.dart';
+import 'package:uni_mate/screens/home/home_screen.dart';
 import 'package:uni_mate/screens/layout/main_layout.dart';
 import 'package:uni_mate/screens/login/login_screen.dart';
 import 'package:uni_mate/screens/result/result_screen.dart';
 import 'package:uni_mate/screens/splash/splash_screen.dart';
+import 'package:uni_mate/widgets/app_bell_button.dart';
 import 'package:uni_mate/widgets/custom_button.dart';
 
 Widget _wrap(
@@ -111,6 +113,55 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Announcements'), findsOneWidget);
+  });
+
+  testWidgets('bell badge shows the unread announcement count', (tester) async {
+    final state = AppData.demoState();
+    await tester.pumpWidget(_wrap(const HomeScreen(), state: state));
+    await tester.pumpAndSettle();
+
+    expect(state.unreadAnnouncements, greaterThan(0));
+    expect(
+      find.descendant(
+        of: find.byType(AppBellButton),
+        matching: find.text('${state.unreadAnnouncements}'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('reading every announcement hides the bell badge', (
+    tester,
+  ) async {
+    final state = AppData.demoState();
+    await tester.pumpWidget(_wrap(const HomeScreen(), state: state));
+    await tester.pumpAndSettle();
+
+    for (final announcement in state.announcements.where(
+      (item) => item.isNew,
+    )) {
+      await state.markAnnouncementRead(announcement);
+    }
+    await tester.pumpAndSettle();
+
+    expect(state.unreadAnnouncements, 0);
+    expect(find.byType(AppBellButton), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBellButton),
+        matching: find.byType(Text),
+      ),
+      findsNothing,
+    );
+  });
+
+  test('refreshLive is a no-op without a signed-in repository', () async {
+    final state = StudentState();
+
+    await state.refreshLive();
+
+    expect(state.dashboardStatus, LoadStatus.idle);
+    expect(state.announcementsStatus, LoadStatus.idle);
   });
 
   testWidgets('custom button fires its callback', (tester) async {

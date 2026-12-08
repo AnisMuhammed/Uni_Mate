@@ -12,8 +12,8 @@ String weekdayLabel(AppLocalizations loc, int weekday) {
   };
 }
 
-String greeting(AppLocalizations loc) {
-  final hour = DateTime.now().hour;
+String greeting(AppLocalizations loc, {DateTime? now}) {
+  final hour = (now ?? DateTime.now()).hour;
   if (hour < 12) {
     return loc.goodMorning;
   }

@@ -19,10 +19,18 @@ import '../course_details/course_details_screen.dart';
 import '../grades/grades_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.onOpenTab, this.onOpenAnnouncements});
+  const HomeScreen({
+    super.key,
+    this.onOpenTab,
+    this.onOpenAnnouncements,
+    this.now,
+  });
 
   final ValueChanged<int>? onOpenTab;
   final VoidCallback? onOpenAnnouncements;
+
+  /// Injectable clock so screenshots are not affected by the time of day.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +40,7 @@ class HomeScreen extends StatelessWidget {
     final student = state.student;
     final stats = state.dashboard?.stats;
     final courses = state.courses.take(6).toList(growable: false);
+    final clock = now ?? DateTime.now();
     final loading =
         state.dashboardStatus == LoadStatus.loading && state.dashboard == null;
     final failed =
@@ -44,6 +53,7 @@ class HomeScreen extends StatelessWidget {
             await Future.wait(<Future<void>>[
               state.loadDashboard(),
               state.loadCourses(),
+              state.loadAnnouncements(),
             ]);
           },
           child: SingleChildScrollView(
@@ -57,7 +67,7 @@ class HomeScreen extends StatelessWidget {
                   _buildTopBar(context, loc, state),
                   const SizedBox(height: 26),
                   Text(
-                    '${greeting(loc)}${loc.localeName == 'ar' ? '،' : ','} '
+                    '${greeting(loc, now: clock)}${loc.localeName == 'ar' ? '،' : ','} '
                     '${student?.name ?? ''}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -70,7 +80,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${fullDate(context, DateTime.now())} · '
+                    '${fullDate(context, clock)} · '
                     '${student?.department(loc.localeName) ?? ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

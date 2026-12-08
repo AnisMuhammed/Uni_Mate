@@ -84,7 +84,13 @@ void main() {
   setUpAll(_loadFonts);
 
   testWidgets('home', (tester) async {
-    await _capture(tester, const HomeScreen(), '01_home');
+    // Fixed clock: the greeting and date would otherwise change the pixels
+    // depending on whether the suite runs in the morning or the evening.
+    await _capture(
+      tester,
+      HomeScreen(now: DateTime(2026, 12, 8, 9, 30)),
+      '01_home',
+    );
   });
 
   testWidgets('announcements', (tester) async {
