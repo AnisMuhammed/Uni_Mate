@@ -242,5 +242,53 @@
         "type": "int"
       }
     }
-  }
+  },
+  "retry": "Retry",
+  "loadError": "Couldn't load the data",
+  "noCourses": "No enrolled courses",
+  "noMaterials": "No lecture materials",
+  "noAnnouncements": "No announcements",
+  "loginIdentifierLabel": "Email or university number",
+  "loginIdentifierHint": "student@university.edu or 2024001",
+  "loginIdentifierRequired": "Please enter your email or university number",
+  "activateAccount": "Activate with university number",
+  "activateTitle": "Activate account",
+  "activateSubtitle": "Enter your university number and the registered email or phone to activate your account in the app",
+  "contactLabel": "Registered email or phone",
+  "contactHint": "student@university.edu or 05xxxxxxxx",
+  "contactRequired": "Please enter the registered email or phone",
+  "activateButton": "Activate account",
+  "activationSuccess": "Your account was activated successfully!",
+  "alreadyActivated": "Your account is already activated. Sign in.",
+  "invalidActivation": "The details do not match. Check your university number and registered email or phone.",
+  "priorityNormal": "Normal",
+  "priorityImportant": "Important",
+  "priorityUrgent": "Urgent",
+  "coursework": "Coursework",
+  "finalExam": "Final",
+  "semesterDepartment": "{semester} · {department}",
+  "@semesterDepartment": {
+    "placeholders": {
+      "semester": {
+        "type": "String"
+      },
+      "department": {
+        "type": "String"
+      }
+    }
+  },
+  "departmentLevel": "{department} · Level {level}",
+  "@departmentLevel": {
+    "placeholders": {
+      "department": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "fileDownloaded": "File saved successfully",
+  "downloadFailed": "Couldn't download the file",
+  "sessionExpired": "Your session expired. Please sign in again."
 }

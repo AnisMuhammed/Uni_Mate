@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
 import '../l10n/generated/app_localizations.dart';
-import '../models/course_model.dart';
 import '../models/session_model.dart';
 
 /// A single class in the weekly schedule.
@@ -10,10 +9,9 @@ import '../models/session_model.dart';
 /// The time column sits on the leading edge (right in RTL), then the card with
 /// a coloured type accent, matching the reference schedule.
 class SessionCard extends StatelessWidget {
-  const SessionCard({super.key, required this.session, required this.course});
+  const SessionCard({super.key, required this.session});
 
   final SessionModel session;
-  final CourseModel course;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +86,7 @@ class SessionCard extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    course.name(languageCode),
+                                    session.courseName(languageCode),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -100,7 +98,7 @@ class SessionCard extends StatelessWidget {
                                   const SizedBox(height: 8),
                                   _IconLine(
                                     icon: Icons.person_outline_rounded,
-                                    text: course.doctorName(languageCode),
+                                    text: session.teacherName(languageCode),
                                   ),
                                   const SizedBox(height: 4),
                                   _IconLine(

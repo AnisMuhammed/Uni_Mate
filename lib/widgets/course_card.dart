@@ -18,7 +18,11 @@ class CourseCard extends StatelessWidget {
     final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
     final languageCode = loc.localeName;
-    final percent = (course.progress * 100).round();
+    final progress = course.progress;
+    final percent = progress == null ? null : (progress * 100).round();
+    final meta = course.lectureCount > 0
+        ? loc.courseMeta(course.creditHours, course.lectureCount)
+        : loc.creditHoursValue(course.creditHours);
 
     return Container(
       decoration: BoxDecoration(
@@ -100,7 +104,7 @@ class CourseCard extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        loc.courseMeta(course.creditHours, course.lectureCount),
+                        meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -109,19 +113,23 @@ class CourseCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '$percent%',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: theme.textTheme.bodyLarge!.color,
+                    if (percent != null) ...<Widget>[
+                      const SizedBox(width: 8),
+                      Text(
+                        '$percent%',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: theme.textTheme.bodyLarge!.color,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: 8),
-                AppProgressBar(value: course.progress, color: course.color),
+                if (progress != null) ...<Widget>[
+                  const SizedBox(height: 8),
+                  AppProgressBar(value: progress, color: course.color),
+                ],
                 const SizedBox(height: 14),
                 Material(
                   color: theme.colorScheme.surfaceContainerHighest,

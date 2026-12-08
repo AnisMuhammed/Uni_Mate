@@ -525,4 +525,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String otpTimer(int seconds) {
     return '${seconds}s';
   }
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get loadError => 'Couldn\'t load the data';
+
+  @override
+  String get noCourses => 'No enrolled courses';
+
+  @override
+  String get noMaterials => 'No lecture materials';
+
+  @override
+  String get noAnnouncements => 'No announcements';
+
+  @override
+  String get loginIdentifierLabel => 'Email or university number';
+
+  @override
+  String get loginIdentifierHint => 'student@university.edu or 2024001';
+
+  @override
+  String get loginIdentifierRequired =>
+      'Please enter your email or university number';
+
+  @override
+  String get activateAccount => 'Activate with university number';
+
+  @override
+  String get activateTitle => 'Activate account';
+
+  @override
+  String get activateSubtitle =>
+      'Enter your university number and the registered email or phone to activate your account in the app';
+
+  @override
+  String get contactLabel => 'Registered email or phone';
+
+  @override
+  String get contactHint => 'student@university.edu or 05xxxxxxxx';
+
+  @override
+  String get contactRequired => 'Please enter the registered email or phone';
+
+  @override
+  String get activateButton => 'Activate account';
+
+  @override
+  String get activationSuccess => 'Your account was activated successfully!';
+
+  @override
+  String get alreadyActivated => 'Your account is already activated. Sign in.';
+
+  @override
+  String get invalidActivation =>
+      'The details do not match. Check your university number and registered email or phone.';
+
+  @override
+  String get priorityNormal => 'Normal';
+
+  @override
+  String get priorityImportant => 'Important';
+
+  @override
+  String get priorityUrgent => 'Urgent';
+
+  @override
+  String get coursework => 'Coursework';
+
+  @override
+  String get finalExam => 'Final';
+
+  @override
+  String semesterDepartment(String semester, String department) {
+    return '$semester · $department';
+  }
+
+  @override
+  String departmentLevel(String department, int level) {
+    return '$department · Level $level';
+  }
+
+  @override
+  String get fileDownloaded => 'File saved successfully';
+
+  @override
+  String get downloadFailed => 'Couldn\'t download the file';
+
+  @override
+  String get sessionExpired => 'Your session expired. Please sign in again.';
 }

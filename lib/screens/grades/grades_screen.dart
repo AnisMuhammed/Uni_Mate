@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
-import '../../data/app_data.dart';
+import '../../data/student_state.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/grade_model.dart';
+import '../../widgets/error_view.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/responsive.dart';
 
@@ -28,209 +31,226 @@ class _GradesScreenState extends State<GradesScreen> {
     final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
     final languageCode = loc.localeName;
-    final grades = AppData.gradesForSemester(_selectedSemester);
-    final hours = AppData.hoursForSemester(_selectedSemester);
+    final state = context.watch<StudentState>();
+    final semesters = state.gradeSemesters;
+    final safeIndex = semesters.isEmpty
+        ? 0
+        : _selectedSemester.clamp(0, semesters.length - 1);
+    final group = semesters.isEmpty ? null : semesters[safeIndex];
+    final grades = group?.grades ?? const <GradeModel>[];
+    final hours = group?.credits ?? 0;
+    final gpa = state.gradesData?.cumulativeGpa ?? 0;
+    final loading =
+        state.gradesStatus == LoadStatus.loading && semesters.isEmpty;
+    final failed = state.gradesStatus == LoadStatus.error && semesters.isEmpty;
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 32),
-          child: ResponsiveCenter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const SizedBox(height: 14),
-                PageHeader(showBack: true, title: loc.gradesAndGpa),
-                const SizedBox(height: 20),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 28,
+        child: RefreshIndicator(
+          onRefresh: state.loadGrades,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 32),
+            child: ResponsiveCenter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const SizedBox(height: 14),
+                  PageHeader(showBack: true, title: loc.gradesAndGpa),
+                  const SizedBox(height: 20),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 28,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.cardColor,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: theme.dividerColor),
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        Text(
+                          loc.gpa,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: theme.textTheme.bodyMedium!.color,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          gpa.toStringAsFixed(2),
+                          style: TextStyle(
+                            fontSize: 54,
+                            height: 1.1,
+                            fontWeight: FontWeight.w700,
+                            color: theme.textTheme.bodyLarge!.color,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.1,
+                            ),
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.trending_up_rounded,
+                                color: AppTheme.warmOrange,
+                                size: 19,
+                              ),
+                              const SizedBox(width: 7),
+                              Flexible(
+                                child: Text(
+                                  loc.excellentPerformance,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.warmOrange,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  decoration: BoxDecoration(
-                    color: theme.cardColor,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: theme.dividerColor),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    height: 46,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: <Widget>[
+                        for (
+                          var index = 0;
+                          index < semesters.length;
+                          index++
+                        ) ...[
+                          if (index > 0) const SizedBox(width: 8),
+                          _SemesterChip(
+                            label: semesters[index].semester,
+                            selected: safeIndex == index,
+                            onTap: () =>
+                                setState(() => _selectedSemester = index),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                  child: Column(
+                  const SizedBox(height: 22),
+                  Row(
                     children: <Widget>[
-                      Text(
-                        loc.gpa,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: theme.textTheme.bodyMedium!.color,
+                      Expanded(
+                        child: Text(
+                          loc.academicRecord,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: theme.textTheme.bodyLarge!.color,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        AppData.gpa.toStringAsFixed(2),
-                        style: TextStyle(
-                          fontSize: 54,
-                          height: 1.1,
-                          fontWeight: FontWeight.w700,
-                          color: theme.textTheme.bodyLarge!.color,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
+                      const SizedBox(width: 10),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 9,
+                          horizontal: 14,
+                          vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(
-                            alpha: 0.1,
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          loc.hoursCount(hours),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: theme.textTheme.bodyLarge!.color,
                           ),
-                          borderRadius: BorderRadius.circular(22),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            const Icon(
-                              Icons.trending_up_rounded,
-                              color: AppTheme.warmOrange,
-                              size: 19,
-                            ),
-                            const SizedBox(width: 7),
-                            Flexible(
-                              child: Text(
-                                loc.excellentPerformance,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.warmOrange,
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  height: 46,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: <Widget>[
-                      _SemesterChip(
-                        label: loc.firstSemester,
-                        selected: _selectedSemester == 0,
-                        onTap: () => setState(() => _selectedSemester = 0),
+                  const SizedBox(height: 14),
+                  if (loading)
+                    const LoadingView()
+                  else if (failed)
+                    ErrorView(
+                      message: state.gradesError,
+                      onRetry: state.loadGrades,
+                    )
+                  else if (grades.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 36),
+                      child: Center(
+                        child: Text(
+                          loc.noGrades,
+                          style: TextStyle(
+                            color: theme.textTheme.bodyMedium!.color,
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      _SemesterChip(
-                        label: loc.secondSemester,
-                        selected: _selectedSemester == 1,
-                        onTap: () => setState(() => _selectedSemester = 1),
-                      ),
-                      const SizedBox(width: 8),
-                      _SemesterChip(
-                        label: loc.summerSemester,
-                        selected: _selectedSemester == 2,
-                        onTap: () => setState(() => _selectedSemester = 2),
-                      ),
+                    )
+                  else
+                    for (final grade in grades) ...<Widget>[
+                      _GradeCard(grade: grade, languageCode: languageCode),
+                      const SizedBox(height: 12),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        loc.academicRecord,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          color: theme.textTheme.bodyLarge!.color,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        loc.hoursCount(hours),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: theme.textTheme.bodyLarge!.color,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                if (grades.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 36),
-                    child: Center(
-                      child: Text(
-                        loc.noGrades,
-                        style: TextStyle(
-                          color: theme.textTheme.bodyMedium!.color,
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  for (final grade in grades) ...<Widget>[
-                    _GradeCard(grade: grade, languageCode: languageCode),
-                    const SizedBox(height: 12),
-                  ],
-                const SizedBox(height: 8),
-                Container(
-                  decoration: BoxDecoration(
-                    color: theme.cardColor,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: theme.dividerColor),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () => _showMessage(loc.printStarted),
+                  const SizedBox(height: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: theme.cardColor,
                       borderRadius: BorderRadius.circular(16),
-                      child: SizedBox(
-                        height: 56,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Icon(
-                              Icons.print_outlined,
-                              size: 21,
-                              color: theme.textTheme.bodyLarge!.color,
-                            ),
-                            const SizedBox(width: 9),
-                            Flexible(
-                              child: Text(
-                                loc.printAcademicRecord,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: theme.textTheme.bodyLarge!.color,
+                      border: Border.all(color: theme.dividerColor),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => _showMessage(loc.printStarted),
+                        borderRadius: BorderRadius.circular(16),
+                        child: SizedBox(
+                          height: 56,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Icon(
+                                Icons.print_outlined,
+                                size: 21,
+                                color: theme.textTheme.bodyLarge!.color,
+                              ),
+                              const SizedBox(width: 9),
+                              Flexible(
+                                child: Text(
+                                  loc.printAcademicRecord,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.textTheme.bodyLarge!.color,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

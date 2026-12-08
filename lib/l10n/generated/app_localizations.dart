@@ -1075,6 +1075,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{seconds} ث'**
   String otpTimer(int seconds);
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get retry;
+
+  /// No description provided for @loadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل البيانات'**
+  String get loadError;
+
+  /// No description provided for @noCourses.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مواد مسجّلة'**
+  String get noCourses;
+
+  /// No description provided for @noMaterials.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ملفات محاضرات'**
+  String get noMaterials;
+
+  /// No description provided for @noAnnouncements.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إعلانات'**
+  String get noAnnouncements;
+
+  /// No description provided for @loginIdentifierLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني أو الرقم الجامعي'**
+  String get loginIdentifierLabel;
+
+  /// No description provided for @loginIdentifierHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'student@university.edu أو 2024001'**
+  String get loginIdentifierHint;
+
+  /// No description provided for @loginIdentifierRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال البريد الإلكتروني أو الرقم الجامعي'**
+  String get loginIdentifierRequired;
+
+  /// No description provided for @activateAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل بالرقم الجامعي'**
+  String get activateAccount;
+
+  /// No description provided for @activateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الحساب'**
+  String get activateTitle;
+
+  /// No description provided for @activateSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقمك الجامعي والبريد أو الجوال المسجّل في الجامعة لتفعيل حسابك في التطبيق'**
+  String get activateSubtitle;
+
+  /// No description provided for @contactLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد أو الجوال المسجّل'**
+  String get contactLabel;
+
+  /// No description provided for @contactHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'student@university.edu أو 05xxxxxxxx'**
+  String get contactHint;
+
+  /// No description provided for @contactRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال البريد أو الجوال المسجّل'**
+  String get contactRequired;
+
+  /// No description provided for @activateButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الحساب'**
+  String get activateButton;
+
+  /// No description provided for @activationSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تفعيل حسابك بنجاح!'**
+  String get activationSuccess;
+
+  /// No description provided for @alreadyActivated.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك مفعّل مسبقاً. سجّل الدخول.'**
+  String get alreadyActivated;
+
+  /// No description provided for @invalidActivation.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات غير مطابقة. تحقق من الرقم الجامعي والبريد أو الجوال المسجل.'**
+  String get invalidActivation;
+
+  /// No description provided for @priorityNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get priorityNormal;
+
+  /// No description provided for @priorityImportant.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهم'**
+  String get priorityImportant;
+
+  /// No description provided for @priorityUrgent.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاجل'**
+  String get priorityUrgent;
+
+  /// No description provided for @coursework.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعمال الفصل'**
+  String get coursework;
+
+  /// No description provided for @finalExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهائي'**
+  String get finalExam;
+
+  /// No description provided for @semesterDepartment.
+  ///
+  /// In ar, this message translates to:
+  /// **'{semester} · {department}'**
+  String semesterDepartment(String semester, String department);
+
+  /// No description provided for @departmentLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{department} · المستوى {level}'**
+  String departmentLevel(String department, int level);
+
+  /// No description provided for @fileDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الملف بنجاح'**
+  String get fileDownloaded;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تنزيل الملف'**
+  String get downloadFailed;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الجلسة. سجّل الدخول من جديد.'**
+  String get sessionExpired;
 }
 
 class _AppLocalizationsDelegate

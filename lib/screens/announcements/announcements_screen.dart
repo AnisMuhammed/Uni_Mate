@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/date_helpers.dart';
-import '../../data/app_data.dart';
+import '../../data/student_state.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/announcement_model.dart';
 import '../../widgets/announcement_card.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/error_view.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/responsive.dart';
 
@@ -17,12 +20,21 @@ class AnnouncementsScreen extends StatefulWidget {
 }
 
 class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
-  AnnouncementType? _selectedType;
+  String? _selectedPriority;
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final announcements = AppData.announcementsForType(_selectedType);
+    final state = context.watch<StudentState>();
+    final all = state.announcements;
+    final announcements = _selectedPriority == null
+        ? all
+        : all
+              .where((item) => item.priority == _selectedPriority)
+              .toList(growable: false);
+    final loading =
+        state.announcementsStatus == LoadStatus.loading && all.isEmpty;
+    final failed = state.announcementsStatus == LoadStatus.error && all.isEmpty;
 
     return Scaffold(
       body: SafeArea(
@@ -33,9 +45,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
               child: PageHeader(
                 showBack: true,
                 title: loc.announcementsTitle,
-                subtitle: loc.newAnnouncementsCount(
-                  AppData.newAnnouncementsCount,
-                ),
+                subtitle: loc.newAnnouncementsCount(state.unreadAnnouncements),
               ),
             ),
             const SizedBox(height: 18),
@@ -49,40 +59,27 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                 children: <Widget>[
                   _FilterChip(
                     label: loc.all,
-                    selected: _selectedType == null,
-                    onTap: () => setState(() => _selectedType = null),
+                    selected: _selectedPriority == null,
+                    onTap: () => setState(() => _selectedPriority = null),
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
-                    label: loc.postponeLecture,
-                    selected:
-                        _selectedType == AnnouncementType.postponedLecture,
-                    onTap: () => setState(
-                      () => _selectedType = AnnouncementType.postponedLecture,
-                    ),
+                    label: loc.priorityNormal,
+                    selected: _selectedPriority == 'normal',
+                    onTap: () => setState(() => _selectedPriority = 'normal'),
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
-                    label: loc.upcomingExam,
-                    selected: _selectedType == AnnouncementType.upcomingExam,
-                    onTap: () => setState(
-                      () => _selectedType = AnnouncementType.upcomingExam,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterChip(
-                    label: loc.holiday,
-                    selected: _selectedType == AnnouncementType.holiday,
-                    onTap: () => setState(
-                      () => _selectedType = AnnouncementType.holiday,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterChip(
-                    label: loc.fees,
-                    selected: _selectedType == AnnouncementType.fees,
+                    label: loc.priorityImportant,
+                    selected: _selectedPriority == 'important',
                     onTap: () =>
-                        setState(() => _selectedType = AnnouncementType.fees),
+                        setState(() => _selectedPriority = 'important'),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChip(
+                    label: loc.priorityUrgent,
+                    selected: _selectedPriority == 'urgent',
+                    onTap: () => setState(() => _selectedPriority = 'urgent'),
                   ),
                 ],
               ),
@@ -90,24 +87,50 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
             const SizedBox(height: 16),
             Expanded(
               child: ResponsiveCenter(
-                child: announcements.isEmpty
-                    ? EmptyState(
-                        icon: Icons.campaign_outlined,
-                        message: loc.noAnnouncementsInCategory,
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.only(bottom: 32),
-                        itemCount: announcements.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 14),
-                        itemBuilder: (context, index) {
-                          final announcement = announcements[index];
-                          return AnnouncementCard(
-                            announcement: announcement,
-                            onTap: () => _showDetails(announcement),
-                          );
-                        },
-                      ),
+                child: RefreshIndicator(
+                  onRefresh: state.loadAnnouncements,
+                  child: loading
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: const <Widget>[LoadingView()],
+                        )
+                      : failed
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: <Widget>[
+                            ErrorView(
+                              message: state.announcementsError,
+                              onRetry: state.loadAnnouncements,
+                            ),
+                          ],
+                        )
+                      : announcements.isEmpty
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: <Widget>[
+                            EmptyState(
+                              icon: Icons.campaign_outlined,
+                              message: all.isEmpty
+                                  ? loc.noAnnouncements
+                                  : loc.noAnnouncementsInCategory,
+                            ),
+                          ],
+                        )
+                      : ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.only(bottom: 32),
+                          itemCount: announcements.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 14),
+                          itemBuilder: (context, index) {
+                            final announcement = announcements[index];
+                            return AnnouncementCard(
+                              announcement: announcement,
+                              onTap: () => _showDetails(announcement),
+                            );
+                          },
+                        ),
+                ),
               ),
             ),
           ],
@@ -117,6 +140,8 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
   }
 
   void _showDetails(AnnouncementModel announcement) {
+    context.read<StudentState>().markAnnouncementRead(announcement);
+
     final loc = AppLocalizations.of(context)!;
     final languageCode = loc.localeName;
 

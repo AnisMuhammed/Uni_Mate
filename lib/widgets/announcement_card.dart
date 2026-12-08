@@ -59,7 +59,7 @@ class AnnouncementCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            visual.label,
+                            announcement.priorityLabel(languageCode),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

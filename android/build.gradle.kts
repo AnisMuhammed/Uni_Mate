@@ -1,7 +1,21 @@
 allprojects {
     repositories {
+        // Mirror Google Maven: dl.google.com is unreachable on some networks.
+        maven { url = uri("https://maven.aliyun.com/repository/google") }
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
         google()
         mavenCentral()
+    }
+}
+
+// Flutter plugins pin their own Android Gradle Plugin version inside their
+// buildscript; make the mirror available there too.
+subprojects {
+    buildscript {
+        repositories {
+            maven { url = uri("https://maven.aliyun.com/repository/google") }
+            maven { url = uri("https://maven.aliyun.com/repository/public") }
+        }
     }
 }
 

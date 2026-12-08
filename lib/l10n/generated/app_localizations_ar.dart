@@ -525,4 +525,95 @@ class AppLocalizationsAr extends AppLocalizations {
   String otpTimer(int seconds) {
     return '$seconds ث';
   }
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get loadError => 'تعذّر تحميل البيانات';
+
+  @override
+  String get noCourses => 'لا توجد مواد مسجّلة';
+
+  @override
+  String get noMaterials => 'لا توجد ملفات محاضرات';
+
+  @override
+  String get noAnnouncements => 'لا توجد إعلانات';
+
+  @override
+  String get loginIdentifierLabel => 'البريد الإلكتروني أو الرقم الجامعي';
+
+  @override
+  String get loginIdentifierHint => 'student@university.edu أو 2024001';
+
+  @override
+  String get loginIdentifierRequired =>
+      'يرجى إدخال البريد الإلكتروني أو الرقم الجامعي';
+
+  @override
+  String get activateAccount => 'تفعيل بالرقم الجامعي';
+
+  @override
+  String get activateTitle => 'تفعيل الحساب';
+
+  @override
+  String get activateSubtitle =>
+      'أدخل رقمك الجامعي والبريد أو الجوال المسجّل في الجامعة لتفعيل حسابك في التطبيق';
+
+  @override
+  String get contactLabel => 'البريد أو الجوال المسجّل';
+
+  @override
+  String get contactHint => 'student@university.edu أو 05xxxxxxxx';
+
+  @override
+  String get contactRequired => 'يرجى إدخال البريد أو الجوال المسجّل';
+
+  @override
+  String get activateButton => 'تفعيل الحساب';
+
+  @override
+  String get activationSuccess => 'تم تفعيل حسابك بنجاح!';
+
+  @override
+  String get alreadyActivated => 'حسابك مفعّل مسبقاً. سجّل الدخول.';
+
+  @override
+  String get invalidActivation =>
+      'البيانات غير مطابقة. تحقق من الرقم الجامعي والبريد أو الجوال المسجل.';
+
+  @override
+  String get priorityNormal => 'عادي';
+
+  @override
+  String get priorityImportant => 'مهم';
+
+  @override
+  String get priorityUrgent => 'عاجل';
+
+  @override
+  String get coursework => 'أعمال الفصل';
+
+  @override
+  String get finalExam => 'النهائي';
+
+  @override
+  String semesterDepartment(String semester, String department) {
+    return '$semester · $department';
+  }
+
+  @override
+  String departmentLevel(String department, int level) {
+    return '$department · المستوى $level';
+  }
+
+  @override
+  String get fileDownloaded => 'تم حفظ الملف بنجاح';
+
+  @override
+  String get downloadFailed => 'تعذّر تنزيل الملف';
+
+  @override
+  String get sessionExpired => 'انتهت الجلسة. سجّل الدخول من جديد.';
 }

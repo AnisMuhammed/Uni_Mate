@@ -3,10 +3,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import 'package:uni_mate/core/app_theme.dart';
 import 'package:uni_mate/data/app_data.dart';
+import 'package:uni_mate/data/student_state.dart';
 import 'package:uni_mate/l10n/generated/app_localizations.dart';
+import 'package:uni_mate/screens/activation/activation_screen.dart';
 import 'package:uni_mate/screens/announcements/announcements_screen.dart';
 import 'package:uni_mate/screens/course_details/course_details_screen.dart';
 import 'package:uni_mate/screens/courses/courses_screen.dart';
@@ -15,7 +18,6 @@ import 'package:uni_mate/screens/grades/grades_screen.dart';
 import 'package:uni_mate/screens/home/home_screen.dart';
 import 'package:uni_mate/screens/login/login_screen.dart';
 import 'package:uni_mate/screens/profile/profile_screen.dart';
-import 'package:uni_mate/screens/register/register_screen.dart';
 import 'package:uni_mate/screens/result/result_screen.dart';
 import 'package:uni_mate/screens/schedule/schedule_screen.dart';
 
@@ -34,14 +36,17 @@ Future<void> _loadFonts() async {
   await icons.load();
 }
 
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    locale: const Locale('ar'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    theme: AppTheme.lightTheme,
-    debugShowCheckedModeBanner: false,
-    home: child,
+Widget _wrap(Widget child, {StudentState? state}) {
+  return ChangeNotifierProvider<StudentState>.value(
+    value: state ?? AppData.demoState(),
+    child: MaterialApp(
+      locale: const Locale('ar'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: AppTheme.lightTheme,
+      debugShowCheckedModeBanner: false,
+      home: child,
+    ),
   );
 }
 
@@ -49,6 +54,7 @@ Future<void> _capture(
   WidgetTester tester,
   Widget child,
   String name, {
+  StudentState? state,
   Future<void> Function()? afterPump,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -56,7 +62,7 @@ Future<void> _capture(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(_wrap(child));
+  await tester.pumpWidget(_wrap(child, state: state));
   await tester.runAsync(() async {
     await precacheImage(
       const AssetImage('assets/icon/app_icon.png'),
@@ -101,59 +107,28 @@ void main() {
     );
   });
 
-  testWidgets('course references', (tester) async {
-    final loc = lookupAppLocalizations(const Locale('ar'));
-    await _capture(
-      tester,
-      CourseDetailsScreen(course: AppData.courses.first),
-      '06_course_references',
-      afterPump: () async {
-        await tester.tap(find.text(loc.references));
-      },
-    );
-  });
-
-  testWidgets('result verification', (tester) async {
-    await _capture(tester, const ResultScreen(), '07_result_verify');
+  testWidgets('grades', (tester) async {
+    await _capture(tester, const GradesScreen(), '06_grades');
   });
 
   testWidgets('my result', (tester) async {
-    final loc = lookupAppLocalizations(const Locale('ar'));
-    await _capture(
-      tester,
-      const ResultScreen(),
-      '08_my_result',
-      afterPump: () async {
-        await tester.enterText(
-          find.byType(TextFormField).first,
-          'student@university.edu',
-        );
-        await tester.enterText(find.byType(TextFormField).last, '2024001');
-        await tester.ensureVisible(find.text(loc.showResult));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(loc.showResult));
-      },
-    );
-  });
-
-  testWidgets('grades', (tester) async {
-    await _capture(tester, const GradesScreen(), '09_grades');
+    await _capture(tester, const ResultScreen(), '07_my_result');
   });
 
   testWidgets('profile', (tester) async {
-    await _capture(tester, const ProfileScreen(), '10_profile');
+    await _capture(tester, const ProfileScreen(), '08_profile');
   });
 
   testWidgets('login', (tester) async {
-    await _capture(tester, const LoginScreen(), '11_login');
+    await _capture(tester, const LoginScreen(), '09_login');
   });
 
-  testWidgets('register', (tester) async {
-    await _capture(tester, const RegisterScreen(), '12_register');
+  testWidgets('activation', (tester) async {
+    await _capture(tester, const ActivationScreen(), '10_activation');
   });
 
   testWidgets('forgot password', (tester) async {
-    await _capture(tester, const ForgotPasswordScreen(), '13_forgot');
+    await _capture(tester, const ForgotPasswordScreen(), '11_forgot');
   });
 
   testWidgets('forgot otp', (tester) async {
@@ -161,7 +136,7 @@ void main() {
     await _capture(
       tester,
       const ForgotPasswordScreen(),
-      '14_forgot_otp',
+      '12_forgot_otp',
       afterPump: () async {
         await tester.enterText(
           find.byType(TextFormField).first,
@@ -178,7 +153,7 @@ void main() {
     await _capture(
       tester,
       const ForgotPasswordScreen(),
-      '15_forgot_new_password',
+      '13_forgot_new_password',
       afterPump: () async {
         await tester.enterText(
           find.byType(TextFormField).first,

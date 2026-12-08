@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../core/app_theme.dart';
+import '../../data/student_state.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../../widgets/app_logo.dart';
+import '../../widgets/auth_hero.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/responsive.dart';
 import '../../widgets/social_button.dart';
+import '../activation/activation_screen.dart';
 import '../forgot_password/forgot_password_screen.dart';
 import '../layout/main_layout.dart';
-import '../register/register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -20,13 +21,13 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _identifierController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -37,28 +38,40 @@ class _LoginScreenState extends State<LoginScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
     FocusScope.of(context).unfocus();
-    final loc = AppLocalizations.of(context)!;
-    _showMessage(loc.loginSuccess);
-    Future<void>.delayed(const Duration(milliseconds: 700), () {
-      if (!mounted) {
-        return;
-      }
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute<void>(builder: (context) => const MainLayout()),
-      );
-    });
+
+    final state = context.read<StudentState>();
+    final error = await state.login(
+      identifier: _identifierController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (error != null) {
+      _showMessage(error.firstError);
+      return;
+    }
+
+    _showMessage(AppLocalizations.of(context)!.loginSuccess);
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute<void>(builder: (context) => const MainLayout()),
+      (Route<dynamic> route) => false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
+    final busy = context.watch<StudentState>().isBusy;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final headerHeight = (screenHeight * 0.34).clamp(210.0, 310.0);
 
@@ -68,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
         padding: const EdgeInsets.only(bottom: 28),
         child: Column(
           children: <Widget>[
-            _AuthHero(height: headerHeight),
+            AuthHero(height: headerHeight),
             const SizedBox(height: 24),
             ResponsiveCenter(
               maxWidth: 520,
@@ -96,20 +109,15 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 28),
                     CustomTextField(
-                      label: loc.emailLabel,
-                      hintText: loc.emailHint,
-                      icon: Icons.mail_outline_rounded,
-                      controller: _emailController,
+                      label: loc.loginIdentifierLabel,
+                      hintText: loc.loginIdentifierHint,
+                      icon: Icons.person_outline_rounded,
+                      controller: _identifierController,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return loc.emailRequired;
-                        }
-                        if (!RegExp(
-                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                        ).hasMatch(value)) {
-                          return loc.emailInvalid;
+                        if (value == null || value.trim().isEmpty) {
+                          return loc.loginIdentifierRequired;
                         }
                         return null;
                       },
@@ -148,58 +156,73 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 8),
                     Row(
                       children: <Widget>[
-                        TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (context) => const RegisterScreen(),
+                        Flexible(
+                          child: TextButton(
+                            onPressed: busy
+                                ? null
+                                : () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (context) =>
+                                            const ActivationScreen(),
+                                      ),
+                                    );
+                                  },
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Text(
+                              loc.activateAccount,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: theme.textTheme.bodyLarge!.color,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5,
                               ),
-                            );
-                          },
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: Text(
-                            loc.createAccount,
-                            style: TextStyle(
-                              color: theme.textTheme.bodyLarge!.color,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12.5,
                             ),
                           ),
                         ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (context) =>
-                                    const ForgotPasswordScreen(),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (context) =>
+                                      const ForgotPasswordScreen(),
+                                ),
+                              );
+                            },
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: Text(
+                              loc.forgotPassword,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: TextStyle(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5,
                               ),
-                            );
-                          },
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: Text(
-                            loc.forgotPassword,
-                            style: TextStyle(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12.5,
                             ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 20),
-                    CustomButton(label: loc.signIn, onPressed: _handleLogin),
+                    CustomButton(
+                      label: loc.signIn,
+                      onPressed: busy ? null : _handleLogin,
+                    ),
                     const SizedBox(height: 28),
                     _DividerLabel(label: loc.orSignInWith),
                     const SizedBox(height: 20),
@@ -248,79 +271,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _AuthHero extends StatelessWidget {
-  const _AuthHero({required this.height});
-
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          Container(
-            decoration: const BoxDecoration(
-              color: AppTheme.darkPanel,
-              borderRadius: BorderRadiusDirectional.only(
-                bottomStart: Radius.circular(40),
-                bottomEnd: Radius.circular(40),
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            top: -80,
-            end: -50,
-            child: Container(
-              width: 190,
-              height: 190,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.035),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            bottom: -70,
-            start: -40,
-            child: Container(
-              width: 160,
-              height: 160,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const AppLogo(size: 84),
-                  const SizedBox(height: 14),
-                  Text(
-                    AppLocalizations.of(context)!.appName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 30,
-                      height: 1.1,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

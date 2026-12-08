@@ -242,5 +242,53 @@
         "type": "int"
       }
     }
-  }
+  },
+  "retry": "إعادة المحاولة",
+  "loadError": "تعذّر تحميل البيانات",
+  "noCourses": "لا توجد مواد مسجّلة",
+  "noMaterials": "لا توجد ملفات محاضرات",
+  "noAnnouncements": "لا توجد إعلانات",
+  "loginIdentifierLabel": "البريد الإلكتروني أو الرقم الجامعي",
+  "loginIdentifierHint": "student@university.edu أو 2024001",
+  "loginIdentifierRequired": "يرجى إدخال البريد الإلكتروني أو الرقم الجامعي",
+  "activateAccount": "تفعيل بالرقم الجامعي",
+  "activateTitle": "تفعيل الحساب",
+  "activateSubtitle": "أدخل رقمك الجامعي والبريد أو الجوال المسجّل في الجامعة لتفعيل حسابك في التطبيق",
+  "contactLabel": "البريد أو الجوال المسجّل",
+  "contactHint": "student@university.edu أو 05xxxxxxxx",
+  "contactRequired": "يرجى إدخال البريد أو الجوال المسجّل",
+  "activateButton": "تفعيل الحساب",
+  "activationSuccess": "تم تفعيل حسابك بنجاح!",
+  "alreadyActivated": "حسابك مفعّل مسبقاً. سجّل الدخول.",
+  "invalidActivation": "البيانات غير مطابقة. تحقق من الرقم الجامعي والبريد أو الجوال المسجل.",
+  "priorityNormal": "عادي",
+  "priorityImportant": "مهم",
+  "priorityUrgent": "عاجل",
+  "coursework": "أعمال الفصل",
+  "finalExam": "النهائي",
+  "semesterDepartment": "{semester} · {department}",
+  "@semesterDepartment": {
+    "placeholders": {
+      "semester": {
+        "type": "String"
+      },
+      "department": {
+        "type": "String"
+      }
+    }
+  },
+  "departmentLevel": "{department} · المستوى {level}",
+  "@departmentLevel": {
+    "placeholders": {
+      "department": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "fileDownloaded": "تم حفظ الملف بنجاح",
+  "downloadFailed": "تعذّر تنزيل الملف",
+  "sessionExpired": "انتهت الجلسة. سجّل الدخول من جديد."
 }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
+import '../../data/student_state.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/app_logo.dart';
+import '../layout/main_layout.dart';
 import '../login/login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -16,17 +19,31 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _navigateToLogin();
+    // Defer the first notification until after the first frame: restoring the
+    // session notifies listeners, and doing that during build is illegal.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _bootstrap();
+      }
+    });
   }
 
-  Future<void> _navigateToLogin() async {
-    await Future<void>.delayed(const Duration(seconds: 2));
+  Future<void> _bootstrap() async {
+    final state = context.read<StudentState>();
+    await state.restoreSession();
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+
     if (!mounted) {
       return;
     }
-    Navigator.pushReplacement(
+
+    Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute<void>(builder: (context) => const LoginScreen()),
+      MaterialPageRoute<void>(
+        builder: (context) =>
+            state.isAuthenticated ? const MainLayout() : const LoginScreen(),
+      ),
+      (Route<dynamic> route) => false,
     );
   }
 

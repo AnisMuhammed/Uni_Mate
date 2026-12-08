@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/app_theme.dart';
 import '../../core/date_helpers.dart';
 import '../../core/localization_helpers.dart';
-import '../../data/app_data.dart';
+import '../../data/student_state.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../models/api_models.dart';
 import '../../models/course_model.dart';
 import '../../widgets/app_bell_button.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/app_progress.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/error_view.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/responsive.dart';
 import '../course_details/course_details_screen.dart';
 import '../grades/grades_screen.dart';
@@ -23,46 +28,72 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final loc = AppLocalizations.of(context)!;
+    final state = context.watch<StudentState>();
+    final student = state.student;
+    final stats = state.dashboard?.stats;
+    final courses = state.courses.take(6).toList(growable: false);
+    final loading =
+        state.dashboardStatus == LoadStatus.loading && state.dashboard == null;
+    final failed =
+        state.dashboardStatus == LoadStatus.error && state.dashboard == null;
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: 28),
-          child: ResponsiveCenter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const SizedBox(height: 14),
-                _buildTopBar(context, loc),
-                const SizedBox(height: 26),
-                Text(
-                  '${greeting(loc)}${loc.localeName == 'ar' ? '،' : ','} '
-                  '${AppData.studentName(loc.localeName)}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 27,
-                    height: 1.3,
-                    fontWeight: FontWeight.w700,
-                    color: theme.textTheme.bodyLarge!.color,
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await Future.wait(<Future<void>>[
+              state.loadDashboard(),
+              state.loadCourses(),
+            ]);
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 28),
+            child: ResponsiveCenter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const SizedBox(height: 14),
+                  _buildTopBar(context, loc, state),
+                  const SizedBox(height: 26),
+                  Text(
+                    '${greeting(loc)}${loc.localeName == 'ar' ? '،' : ','} '
+                    '${student?.name ?? ''}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 27,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                      color: theme.textTheme.bodyLarge!.color,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${fullDate(context, DateTime.now())} · '
-                  '${AppData.studentMajor(loc.localeName)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: theme.textTheme.bodyMedium!.color,
+                  const SizedBox(height: 4),
+                  Text(
+                    '${fullDate(context, DateTime.now())} · '
+                    '${student?.department(loc.localeName) ?? ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: theme.textTheme.bodyMedium!.color,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                _buildHeroCard(context, loc),
-                const SizedBox(height: 20),
-                _buildProgressCard(context, loc),
-              ],
+                  const SizedBox(height: 20),
+                  if (loading)
+                    const LoadingView()
+                  else if (failed)
+                    ErrorView(
+                      message: state.dashboardError,
+                      onRetry: state.loadDashboard,
+                    )
+                  else ...<Widget>[
+                    _buildHeroCard(context, loc, state, stats),
+                    const SizedBox(height: 20),
+                    _buildProgressCard(context, loc, state, courses),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -70,7 +101,11 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTopBar(BuildContext context, AppLocalizations loc) {
+  Widget _buildTopBar(
+    BuildContext context,
+    AppLocalizations loc,
+    StudentState state,
+  ) {
     final theme = Theme.of(context);
 
     return Row(
@@ -104,15 +139,24 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         AppBellButton(
-          count: AppData.newAnnouncementsCount,
+          count: state.unreadAnnouncements,
           onPressed: onOpenAnnouncements ?? () {},
         ),
       ],
     );
   }
 
-  Widget _buildHeroCard(BuildContext context, AppLocalizations loc) {
+  Widget _buildHeroCard(
+    BuildContext context,
+    AppLocalizations loc,
+    StudentState state,
+    DashboardStats? stats,
+  ) {
     final compact = AppLayout.isCompact(context);
+    final gpa = stats?.cumulativeGpa ?? 0;
+    final progress = stats?.progress ?? 0;
+    final completed = stats?.completedCredits ?? 0;
+    final level = state.student?.level ?? 0;
 
     return Container(
       padding: EdgeInsets.all(compact ? 16 : 20),
@@ -133,7 +177,7 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               ProgressRing(
-                value: AppData.overallProgress,
+                value: progress,
                 size: compact ? 96 : 112,
                 label: loc.progressLabel,
               ),
@@ -155,7 +199,7 @@ class HomeScreen extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        AppData.gpa.toStringAsFixed(2),
+                        gpa.toStringAsFixed(2),
                         style: const TextStyle(
                           fontSize: 44,
                           height: 1.05,
@@ -196,15 +240,9 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: <Widget>[
-              Expanded(
-                child: _HeroPill(
-                  text: loc.creditHoursValue(AppData.completedHours),
-                ),
-              ),
+              Expanded(child: _HeroPill(text: loc.creditHoursValue(completed))),
               const SizedBox(width: 6),
-              Expanded(
-                child: _HeroPill(text: loc.levelValue(AppData.studentLevel)),
-              ),
+              Expanded(child: _HeroPill(text: loc.levelValue(level))),
               const SizedBox(width: 6),
               Material(
                 color: Colors.transparent,
@@ -250,7 +288,12 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressCard(BuildContext context, AppLocalizations loc) {
+  Widget _buildProgressCard(
+    BuildContext context,
+    AppLocalizations loc,
+    StudentState state,
+    List<CourseModel> courses,
+  ) {
     final theme = Theme.of(context);
     final languageCode = loc.localeName;
 
@@ -275,31 +318,44 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                loc.firstSemester,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: theme.textTheme.bodyMedium!.color,
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  state.semester,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.textTheme.bodyMedium!.color,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Divider(color: theme.dividerColor, height: 1),
-          for (var index = 0; index < AppData.homeCourses.length; index++) ...[
-            if (index > 0) Divider(color: theme.dividerColor, height: 1),
-            _CourseProgressRow(
-              course: AppData.homeCourses[index],
-              languageCode: languageCode,
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) =>
-                      CourseDetailsScreen(course: AppData.homeCourses[index]),
+          if (state.coursesStatus == LoadStatus.loading && courses.isEmpty)
+            const LoadingView(padding: EdgeInsets.all(20))
+          else if (state.coursesStatus == LoadStatus.error && courses.isEmpty)
+            ErrorView(message: state.coursesError, onRetry: state.loadCourses)
+          else if (courses.isEmpty)
+            EmptyState(icon: Icons.menu_book_outlined, message: loc.noCourses)
+          else
+            for (var index = 0; index < courses.length; index++) ...<Widget>[
+              if (index > 0) Divider(color: theme.dividerColor, height: 1),
+              _CourseRow(
+                course: courses[index],
+                languageCode: languageCode,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (context) =>
+                        CourseDetailsScreen(course: courses[index]),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
         ],
       ),
     );
@@ -335,8 +391,8 @@ class _HeroPill extends StatelessWidget {
   }
 }
 
-class _CourseProgressRow extends StatelessWidget {
-  const _CourseProgressRow({
+class _CourseRow extends StatelessWidget {
+  const _CourseRow({
     required this.course,
     required this.languageCode,
     required this.onTap,
@@ -349,6 +405,7 @@ class _CourseProgressRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final loc = AppLocalizations.of(context)!;
 
     return Material(
       color: Colors.transparent,
@@ -361,7 +418,6 @@ class _CourseProgressRow extends StatelessWidget {
               AccentDot(color: course.color),
               const SizedBox(width: 8),
               Expanded(
-                flex: 4,
                 child: Text(
                   course.name(languageCode),
                   maxLines: 1,
@@ -374,26 +430,19 @@ class _CourseProgressRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Expanded(
-                flex: 4,
-                child: AppProgressBar(
-                  value: course.progress,
-                  color: course.color,
-                  height: 7,
+              Text(
+                loc.creditHoursValue(course.creditHours),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: theme.textTheme.bodyMedium!.color,
                 ),
               ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 38,
-                child: Text(
-                  '${(course.progress * 100).round()}%',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: theme.textTheme.bodyLarge!.color,
-                  ),
-                ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 11,
+                color: theme.textTheme.bodyMedium!.color,
               ),
             ],
           ),
