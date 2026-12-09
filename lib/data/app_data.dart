@@ -1,6 +1,7 @@
+import 'package:flutter/foundation.dart';
+
 import '../core/app_theme.dart';
-import '../models/announcement_model.dart';
-import '../models/api_models.dart';
+import '../models/announcement_model.dart';import '../models/api_models.dart';
 import '../models/course_model.dart';
 import '../models/grade_model.dart';
 import '../models/lecture_model.dart';
@@ -15,7 +16,12 @@ import 'student_state.dart';
 class AppData {
   AppData._();
 
-  static final DateTime _now = DateTime.now();
+  /// Fixed clock used by the golden previews so "today" and the relative
+  /// announcement times never change from one run to the next.
+  @visibleForTesting
+  static DateTime? debugNow;
+
+  static DateTime get _now => debugNow ?? DateTime.now();
 
   static DateTime _daysAgo(int days, int hour, int minute) {
     final date = _now.subtract(Duration(days: days));
@@ -647,7 +653,7 @@ class AppData {
 
   /// The six-day study week (Saturday → Thursday) for the given week offset.
   static List<DateTime> weekDays(int weekOffset) {
-    final now = DateTime.now();
+    final now = _now;
     final daysSinceSaturday = (now.weekday - DateTime.saturday + 7) % 7;
     final saturday = now
         .subtract(Duration(days: daysSinceSaturday))
@@ -677,7 +683,7 @@ class AppData {
       DateTime.friday: 6,
       DateTime.saturday: 7,
     };
-    final today = DateTime.now().weekday;
+    final today = _now.weekday;
     return <ScheduleDay>[
       for (final weekday in const <int>[
         DateTime.saturday,
@@ -938,7 +944,7 @@ class AppData {
           coursesCount: 6,
           unreadAnnouncements: 3,
         ),
-        todaySchedule: sessionsForWeekday(DateTime.now().weekday),
+        todaySchedule: sessionsForWeekday(_now.weekday),
         announcements: announcements.take(3).toList(growable: false),
       ),
       courses: CoursesData(

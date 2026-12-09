@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/api_client.dart';
 import 'core/app_settings.dart';
 import 'core/app_theme.dart';
+import 'core/push_service.dart';
 import 'core/token_store.dart';
 import 'data/api_repository.dart';
 import 'data/student_state.dart';
@@ -13,8 +14,11 @@ import 'screens/splash/splash_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Best effort: the app still runs when Firebase is not available.
+  await PushService.instance.initialize();
 
   final client = ApiClient(tokenStore: TokenStore());
   final appState = StudentState(repository: ApiRepository(client));

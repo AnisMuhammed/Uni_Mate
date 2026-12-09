@@ -84,6 +84,13 @@ class ApiClient {
     return _asMap(await _run(() => _dio.put<dynamic>(path, data: body)));
   }
 
+  Future<Map<String, dynamic>> deleteJson(
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    return _asMap(await _run(() => _dio.delete<dynamic>(path, data: body)));
+  }
+
   Future<Uint8List> getBytes(String path) async {
     try {
       final response = await _dio.get<List<int>>(

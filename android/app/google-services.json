@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "500794255736",
+    "project_id": "unimate-3d838",
+    "storage_bucket": "unimate-3d838.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:500794255736:android:d5de64508982e35e7c408d",
+        "android_client_info": {
+          "package_name": "com.example.uni_mate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIalOe8nUUF0BGKfTUilHFibxTlJe2Yto"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

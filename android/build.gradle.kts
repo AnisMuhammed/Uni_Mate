@@ -1,3 +1,18 @@
+buildscript {
+    repositories {
+        // Mirror Google Maven: dl.google.com is unreachable on some networks.
+        maven { url = uri("https://maven.aliyun.com/repository/google") }
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        // Legacy classpath application: the Plugin Portal marker for this
+        // plugin is not reachable, but the artifact is on Google Maven.
+        classpath("com.google.gms:google-services:4.4.4")
+    }
+}
+
 allprojects {
     repositories {
         // Mirror Google Maven: dl.google.com is unreachable on some networks.

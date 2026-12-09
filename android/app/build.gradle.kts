@@ -5,6 +5,9 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Reads android/app/google-services.json so Firebase can find the project.
+apply(plugin = "com.google.gms.google-services")
+
 android {
     namespace = "com.example.uni_mate"
     compileSdk = flutter.compileSdkVersion

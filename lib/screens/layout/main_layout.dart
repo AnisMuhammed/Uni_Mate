@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/push_service.dart';
 import '../../data/student_state.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../announcements/announcements_screen.dart';
@@ -20,9 +22,9 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> with WidgetsBindingObserver {
-  /// How often the badge sources are re-checked while the app is open.
-  /// Firebase push will replace this timer later.
-  static const Duration _liveRefreshInterval = Duration(seconds: 60);
+  /// Safety-net re-check only. Firebase push updates the badge instantly, so
+  /// this no longer needs to run every minute.
+  static const Duration _liveRefreshInterval = Duration(minutes: 5);
 
   int _currentIndex = 0;
   Timer? _liveTimer;
@@ -31,12 +33,15 @@ class _MainLayoutState extends State<MainLayout> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    PushService.instance.onForegroundMessage = _handlePushMessage;
+    PushService.instance.onNotificationTap = _openAnnouncements;
     _startLiveRefresh();
   }
 
   @override
   void dispose() {
     _liveTimer?.cancel();
+    PushService.instance.clearHandlers();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -63,6 +68,47 @@ class _MainLayoutState extends State<MainLayout> with WidgetsBindingObserver {
       return;
     }
     context.read<StudentState>().refreshLive();
+  }
+
+  /// A push arrived while the app is open: refresh the badge and show a small
+  /// in-app banner (Android does not draw the system notification in this case).
+  void _handlePushMessage(RemoteMessage message) {
+    _refreshLive();
+
+    if (!mounted) return;
+
+    final loc = AppLocalizations.of(context);
+    if (loc == null) return;
+
+    final title = message.notification?.title ?? loc.announcementsTitle;
+    final body = message.notification?.body;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 5),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              if (body != null && body.isNotEmpty)
+                Text(body, maxLines: 2, overflow: TextOverflow.ellipsis),
+            ],
+          ),
+          action: SnackBarAction(
+            label: loc.announcements,
+            onPressed: _openAnnouncements,
+          ),
+        ),
+      );
   }
 
   void _openTab(int index) {

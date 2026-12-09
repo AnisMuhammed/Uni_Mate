@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/api_exception.dart';
 import '../core/download_service.dart';
+import '../core/push_service.dart';
 import '../models/announcement_model.dart';
 import '../models/api_models.dart';
 import '../models/course_model.dart';
@@ -17,11 +18,14 @@ class StudentState extends ChangeNotifier {
   StudentState({
     ApiRepository? repository,
     DownloadService downloadService = const DownloadService(),
+    PushService? pushService,
   }) : _repository = repository,
-       _downloadService = downloadService;
+       _downloadService = downloadService,
+       _pushService = pushService ?? PushService.instance;
 
   final ApiRepository? _repository;
   final DownloadService _downloadService;
+  final PushService _pushService;
 
   // ---------------------------------------------------------------------------
   // Auth
@@ -146,6 +150,7 @@ class StudentState extends ChangeNotifier {
 
       _student = await repository.me();
       await _loadAll();
+      await _syncPushToken();
     } on ApiException catch (error) {
       if (error.isUnauthorized) {
         await _repository?.clearToken();
@@ -178,6 +183,7 @@ class StudentState extends ChangeNotifier {
       );
       _student = session.student;
       await _loadAll();
+      await _syncPushToken();
       return null;
     } on ApiException catch (error) {
       return error;
@@ -210,6 +216,7 @@ class StudentState extends ChangeNotifier {
       );
       _student = session.student;
       await _loadAll();
+      await _syncPushToken();
       return null;
     } on ApiException catch (error) {
       return error;
@@ -220,8 +227,14 @@ class StudentState extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    final repository = _repository;
+
+    if (repository != null) {
+      await _pushService.unregisterDevice(repository.unregisterDevice);
+    }
+
     try {
-      await _repository?.logout();
+      await repository?.logout();
     } catch (_) {
       // Local state is cleared even when the network call fails.
     }
@@ -276,6 +289,14 @@ class StudentState extends ChangeNotifier {
       loadGrades(),
       loadAnnouncements(),
     ]);
+  }
+
+  /// Sends the Firebase token to the server after a successful login.
+  Future<void> _syncPushToken() async {
+    final repository = _repository;
+    if (repository == null) return;
+
+    await _pushService.registerDevice(repository.registerDevice);
   }
 
   // ---------------------------------------------------------------------------

@@ -13,7 +13,10 @@ import '../../widgets/page_header.dart';
 import '../../widgets/responsive.dart';
 
 class AnnouncementsScreen extends StatefulWidget {
-  const AnnouncementsScreen({super.key});
+  const AnnouncementsScreen({super.key, this.now});
+
+  /// Fixed clock for golden previews; defaults to the real time.
+  final DateTime? now;
 
   @override
   State<AnnouncementsScreen> createState() => _AnnouncementsScreenState();
@@ -126,6 +129,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                             final announcement = announcements[index];
                             return AnnouncementCard(
                               announcement: announcement,
+                              now: widget.now,
                               onTap: () => _showDetails(announcement),
                             );
                           },
@@ -185,7 +189,11 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    relativeDateTime(context, announcement.time),
+                    relativeDateTime(
+                      context,
+                      announcement.time,
+                      now: widget.now,
+                    ),
                     style: TextStyle(
                       fontSize: 12,
                       color: theme.textTheme.bodyMedium!.color,

@@ -54,10 +54,14 @@ String timeOfDate(BuildContext context, DateTime date) {
 }
 
 /// `اليوم 09:30 ص` / `أمس 02:15 م` / `28 نوفمبر`.
-String relativeDateTime(BuildContext context, DateTime date) {
+String relativeDateTime(
+  BuildContext context,
+  DateTime date, {
+  DateTime? now,
+}) {
   final loc = AppLocalizations.of(context)!;
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
+  final current = now ?? DateTime.now();
+  final today = DateTime(current.year, current.month, current.day);
   final target = DateTime(date.year, date.month, date.day);
   final difference = today.difference(target).inDays;
 

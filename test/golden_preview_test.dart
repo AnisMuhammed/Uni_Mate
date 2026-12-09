@@ -81,6 +81,8 @@ Future<void> _capture(
 }
 
 void main() {
+  // Freeze the demo clock so relative times and "today" never change the pixels.
+  AppData.debugNow = DateTime(2026, 12, 8, 22, 30);
   setUpAll(_loadFonts);
 
   testWidgets('home', (tester) async {
@@ -94,11 +96,19 @@ void main() {
   });
 
   testWidgets('announcements', (tester) async {
-    await _capture(tester, const AnnouncementsScreen(), '02_announcements');
+    await _capture(
+      tester,
+      AnnouncementsScreen(now: AppData.debugNow),
+      '02_announcements',
+    );
   });
 
   testWidgets('schedule', (tester) async {
-    await _capture(tester, const ScheduleScreen(), '03_schedule');
+    await _capture(
+      tester,
+      ScheduleScreen(now: AppData.debugNow),
+      '03_schedule',
+    );
   });
 
   testWidgets('courses', (tester) async {

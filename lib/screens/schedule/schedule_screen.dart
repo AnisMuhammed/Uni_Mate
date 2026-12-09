@@ -16,19 +16,30 @@ import '../../widgets/responsive.dart';
 import '../../widgets/session_card.dart';
 
 class ScheduleScreen extends StatefulWidget {
-  const ScheduleScreen({super.key, this.onOpenAnnouncements});
+  const ScheduleScreen({super.key, this.onOpenAnnouncements, this.now});
 
   final VoidCallback? onOpenAnnouncements;
+
+  /// Fixed clock for golden previews; defaults to the real time.
+  final DateTime? now;
 
   @override
   State<ScheduleScreen> createState() => _ScheduleScreenState();
 }
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
-  int _selectedWeekday = _defaultWeekday();
+  late int _selectedWeekday;
 
-  static int _defaultWeekday() {
-    final weekday = DateTime.now().weekday;
+  @override
+  void initState() {
+    super.initState();
+    _selectedWeekday = _defaultWeekday();
+  }
+
+  DateTime get _clock => widget.now ?? DateTime.now();
+
+  int _defaultWeekday() {
+    final weekday = _clock.weekday;
     if (weekday == DateTime.friday) {
       return DateTime.saturday;
     }
@@ -37,7 +48,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   /// The six-day study week (Saturday → Thursday).
   List<DateTime> _weekDays() {
-    final now = DateTime.now();
+    final now = _clock;
     final daysSinceSaturday = (now.weekday - DateTime.saturday + 7) % 7;
     final saturday = now.subtract(Duration(days: daysSinceSaturday));
     return List<DateTime>.generate(

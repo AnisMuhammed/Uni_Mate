@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// White circular bell button with an optional orange notification badge.
-class AppBellButton extends StatelessWidget {
+class AppBellButton extends StatefulWidget {
   const AppBellButton({
     super.key,
     required this.onPressed,
@@ -14,12 +14,17 @@ class AppBellButton extends StatelessWidget {
   final double size;
 
   @override
+  State<AppBellButton> createState() => _AppBellButtonState();
+}
+
+class _AppBellButtonState extends State<AppBellButton> {
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return SizedBox(
-      width: size,
-      height: size,
+      width: widget.size,
+      height: widget.size,
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
@@ -28,38 +33,51 @@ class AppBellButton extends StatelessWidget {
             shape: CircleBorder(side: BorderSide(color: theme.dividerColor)),
             child: InkWell(
               customBorder: const CircleBorder(),
-              onTap: onPressed,
+              onTap: widget.onPressed,
               child: SizedBox(
-                width: size,
-                height: size,
+                width: widget.size,
+                height: widget.size,
                 child: Icon(
                   Icons.notifications_none_rounded,
                   color: theme.textTheme.bodyLarge!.color,
-                  size: size * 0.48,
+                  size: widget.size * 0.48,
                 ),
               ),
             ),
           ),
-          if (count > 0)
+          if (widget.count > 0)
             PositionedDirectional(
               top: -2,
               end: -2,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 19, minHeight: 19),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: theme.cardColor, width: 1.5),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  '$count',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    height: 1,
-                    fontWeight: FontWeight.w700,
+              child: TweenAnimationBuilder<double>(
+                // A new key whenever the count changes, so the badge pops in
+                // every time a notification raises the number.
+                key: ValueKey<int>(widget.count),
+                tween: Tween<double>(begin: 0.45, end: 1),
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.elasticOut,
+                builder: (context, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 19,
+                    minHeight: 19,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: theme.cardColor, width: 1.5),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '${widget.count}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      height: 1,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),

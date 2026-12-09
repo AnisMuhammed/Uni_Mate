@@ -13,10 +13,14 @@ class AnnouncementCard extends StatelessWidget {
     super.key,
     required this.announcement,
     required this.onTap,
+    this.now,
   });
 
   final AnnouncementModel announcement;
   final VoidCallback onTap;
+
+  /// Fixed clock for golden previews; defaults to the real time.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +74,11 @@ class AnnouncementCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            relativeDateTime(context, announcement.time),
+                            relativeDateTime(
+                              context,
+                              announcement.time,
+                              now: now,
+                            ),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: theme.textTheme.bodyMedium!.color,

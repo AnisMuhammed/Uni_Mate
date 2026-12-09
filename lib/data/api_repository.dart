@@ -120,6 +120,25 @@ class ApiRepository {
     await _client.postJson('/announcements/$id/read');
   }
 
+  /// Registers the Firebase device token so the server can push announcements.
+  Future<void> registerDevice(String token) async {
+    await _client.postJson(
+      '/devices',
+      body: <String, dynamic>{
+        'token': token,
+        'platform': 'android',
+      },
+    );
+  }
+
+  /// Stops push messages for this device (called on logout).
+  Future<void> unregisterDevice(String token) async {
+    await _client.deleteJson(
+      '/devices',
+      body: <String, dynamic>{'token': token},
+    );
+  }
+
   Future<List<LectureModel>> materials({
     required int courseId,
     required String courseCode,
